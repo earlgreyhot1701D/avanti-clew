@@ -25,35 +25,48 @@ function draw(data, stats, percent) {
   alerts.replaceChildren()
   const arc = 240 / data.steps.length
   const stops = []
-  const issues = new Set()
+  const issues = {blocked:0,failed:0}
+  const tips = []
   for (const [index, step] of data.steps.entries()) {
     const [style,label] = styles[step.state]
     const segment = document.createElement('i')
     segment.className = style
+    segment.title = 'Step ' + step.id + ' · ' + step.name + ' · ' + label
+    tips.push(segment.title)
     meter.append(segment)
     const shade = {done:'mint',active:'ice',planned:'steel',blocked:'amber',failed:'coral'}[style]
     const end = (index + 1) * arc
     stops.push('var(--' + shade + ') ' + index * arc + 'deg ' + (end - Math.min(2,arc/8)) + 'deg',
       'transparent 0 ' + end + 'deg')
-    if ((style === 'blocked' || style === 'failed') && !issues.has(style)) {
-      const badge = document.createElement('b')
-      badge.className = style
-      badge.title = label
-      badge.setAttribute('aria-label',label)
-      badge.textContent = label[0]
-      alerts.append(badge)
-      issues.add(style)
-    }
+    if (style === 'blocked' || style === 'failed') issues[style]++
+  }
+  for (const [style,count] of Object.entries(issues)) {
+    if (!count) continue
+    const badge = document.createElement('b')
+    badge.className = style
+    badge.textContent = style === 'blocked' ? '! ' + count + ' BLOCKED' : '× ' + count + ' QA FAILED'
+    alerts.append(badge)
+  }
+  // Match the CSS arc, which begins 240 degrees clockwise from twelve o'clock.
+  get('.gauge').onpointermove = event => {
+    const ring = get('#ring').getBoundingClientRect()
+    const x = event.clientX - ring.left - ring.width / 2
+    const y = event.clientY - ring.top - ring.height / 2
+    const radius = 2 * Math.hypot(x,y) / ring.width
+    const angle = (Math.atan2(x,-y) * 180 / Math.PI + 120) % 360
+    const tip = radius >= .80 && radius <= 1 && angle >= 0 && angle < 240 ? tips[Math.floor(angle / arc)] : ''
+    if (event.currentTarget.title !== tip) event.currentTarget.title = tip
   }
   get('#ring').style.background = 'conic-gradient(from 240deg,' + stops.join(',') + ',transparent 360deg)'
-  get('#project').textContent = data.projectName
-  get('#now').textContent = stats.complete ? 'Mission complete' : stats.current
+  get('#project').textContent = get('#project').title = data.projectName
+  get('#now').textContent = stats.complete ? '✓ COMPLETE' : 'NOW · ' + stats.current
   get('#percent').textContent = percent + '%'
   get('#percent').style.fontSize = String(percent).length > 4 ? '20px' : '28px'
   get('strong').style.fontSize = String(percent).length > 5 ? '29px' : '48px'
 }
 // Only the main process supplies validated data and calculated progress.
-function render({data, stats, error, warning}) {
+function render({data, stats, error, warning, sample}) {
+  get('#sample').hidden = !sample
   get('#display').hidden = true
   let message = error
   if (!error) {
@@ -66,7 +79,7 @@ function render({data, stats, error, warning}) {
   get('#message').textContent = [warning,message].filter(Boolean).join(' ')
   get('#message').hidden = !warning && !message
   if (error) {
-    get('#project').textContent = 'Avanti Clew'
+    get('#project').textContent = get('#project').title = 'Avanti Clew'
     get('#percent').textContent = '—'
     get('#now').textContent = error
     get('.meter').replaceChildren()

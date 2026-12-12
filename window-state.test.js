@@ -45,3 +45,15 @@ test('clamp after display changes without modifying the original position', () =
   assert.deepEqual(layout(anchor,area,60).bounds,{x:-320,y:20,...bar})
   assert.deepEqual(anchor,{x:450,y:-50})
 })
+test('drag threshold is radial and stays crossed when returning to the press', () => {
+  const {dragPoint} = require('./window-state')
+  const press = {origin:{x:-250,y:40},x:30,y:70}
+  assert.equal(dragPoint(press,{x:33,y:74}),null)
+  assert.deepEqual(dragPoint(press,{x:34,y:74}),{x:-246,y:44})
+  assert.deepEqual(dragPoint(press,{x:30,y:70}),press.origin)
+})
+test('alert bar stays visible and anchored when growing upward', () => {
+  const anchor = {x:-600,y:738}
+  assert.equal(layout(anchor,area,600,82).bounds.y,220)
+  assert.deepEqual(layout(anchor,area,82,82).bounds,{...anchor,width:320,height:82})
+})

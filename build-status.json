@@ -1,6 +1,6 @@
 {
   "projectName": "Avanti Clew",
-  "lastUpdated": "2026-12-12T15:29:47.2681518-08:00",
+  "lastUpdated": "2026-12-12T15:39:45.5838379-08:00",
   "steps": [
     {
       "id": 1,
@@ -41,6 +41,11 @@
       "state": "done",
       "id": 8,
       "name": "Block 7 — Compact bar and expanded console"
+    },
+    {
+      "id": 9,
+      "name": "Block 8 — Dragging and status clarity",
+      "state": "done"
     }
   ]
 }

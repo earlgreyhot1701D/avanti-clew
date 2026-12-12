@@ -13,6 +13,7 @@ test('build tracker follows the same contract', () => {
   try { tracker = require('./build-status.json') } catch (error) { assert.fail(error.message) }
   const steps = require('./status-validator')(tracker).steps
   assert.deepEqual(steps.slice(0,7).map(step => step.id),[1,2,3,4,5,6,7])
-  assert.equal(steps.length,8)
+  assert.equal(steps.length,9)
+  assert.match(steps[8].name,/^Block 8 /)
   assert.match(steps[7].name,/^Block 7 /)
 })

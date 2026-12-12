@@ -28,7 +28,7 @@ function openWindow() {
   ipcMain.on('close-window', event => { if (trusted(event)) win.close() })
   // Future: remembering expanded mode is deliberately disabled.
   let expanded = false, hovering = false, choosing = false
-  let height = state.bar.height
+  let compact = state.bar.height, height = compact, up = false, press
   let anchor = win.getBounds()
   function opacity() {
     win.setOpacity(expanded || hovering || win.isFocused() ? 1 : 0.89)
@@ -37,25 +37,47 @@ function openWindow() {
     if (!expanded) anchor = win.getBounds()
     expanded = open
     const area = screen.getDisplayMatching(anchor).workArea
-    const view = state.layout(anchor, area, open ? height : state.bar.height)
+    const view = state.layout(anchor, area, open ? height : compact, compact)
+    up = view.up
+    anchor = {x:view.bounds.x, y:view.bounds.y + (up ? view.bounds.height - compact : 0), width:view.bounds.width, height:compact}
     win.setBounds(view.bounds)
     contents.send('mode', open, view.up)
     opacity()
   }
   win.on('focus', opacity)
   win.on('blur', () => {
+    pointer('cancel')
     if (expanded && !choosing) resize(false)
     else opacity()
   })
-  win.on('moved', () => {
-    if (!expanded) return
-    const bounds = win.getBounds()
-    const expected = state.layout(anchor, screen.getDisplayMatching(anchor).workArea, height)
-    if (bounds.x !== expected.bounds.x || bounds.y !== expected.bounds.y) {
-      anchor = {x:bounds.x,y:bounds.y + (expected.up ? bounds.height - state.bar.height : 0), ...state.bar}
-      resize(true)
+  function pointer(action, value) {
+    if (action === 'cancel') {
+      if (press?.dragged) { resize(expanded); remember() }
+      press = null
+      return
     }
-  })
+    if (![value?.x,value?.y].every(n => Number.isSafeInteger(n) && Math.abs(n) < 1000000)) return
+    if (action === 'press') {
+      press = {x:value.x, y:value.y, origin:win.getBounds(), toggle:value.toggle === true, up}
+      return
+    }
+    if (!press) return
+    const point = state.dragPoint(press, value)
+    if (point) {
+      const actual = win.getBounds()
+      if (actual.x !== point.x || actual.y !== point.y) win.setPosition(point.x, point.y)
+      anchor = {...point, width:state.bar.width, height:compact}
+      if (press.up) anchor.y += press.origin.height - compact
+    }
+    if (action === 'release') {
+      const {dragged,toggle} = press
+      press = null
+      if (dragged) {
+        resize(expanded)
+        remember()
+      } else if (toggle) resize(!expanded)
+    }
+  }
   const adjust = () => resize(expanded)
   screen.on('display-removed', adjust)
   screen.on('display-metrics-changed', adjust)
@@ -65,12 +87,17 @@ function openWindow() {
   })
   ipcMain.on('bar', (event, action, value) => {
     if (!trusted(event)) return
+    if (['press','move','release','cancel'].includes(action)) return pointer(action,value)
     if (action === 'toggle') resize(!expanded)
     if (action === 'escape' && expanded) resize(false)
     if (action === 'hover') { hovering = value === true; opacity() }
-    if (action === 'height' && Number.isSafeInteger(value) && value > state.bar.height && value !== height) {
-      height = value
-      if (expanded) resize(true)
+    if (action === 'height' && Number.isSafeInteger(value?.content) && value.content > 0) {
+      const next = value.alerts ? 82 : state.bar.height
+      if (next !== compact || height !== value.content + next) {
+        compact = next
+        height = value.content + compact
+        resize(expanded)
+      }
     }
   })
   function remember() {

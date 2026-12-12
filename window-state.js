@@ -37,16 +37,24 @@ module.exports = {visiblePosition, load, save}
 const bar = {width:320, height:60}
 
 // Future: optional corner snapping after dragging.
-function layout(anchor, area, height) {
+function layout(anchor, area, height, compact = bar.height) {
   const width = Math.min(bar.width, area.width)
   const x = Math.max(area.x, Math.min(anchor.x, area.x + area.width - width))
-  const y = Math.max(area.y, Math.min(anchor.y, area.y + area.height - bar.height))
+  const y = Math.max(area.y, Math.min(anchor.y, area.y + area.height - compact))
   const below = area.y + area.height - y
-  const above = y + bar.height - area.y
+  const above = y + compact - area.y
   const up = height > below && above > below
   height = Math.min(height, up ? above : below)
-  return {up, bounds:{x, y:up ? y + bar.height - height : y, width, height}}
+  return {up, bounds:{x, y:up ? y + compact - height : y, width, height}}
 }
 module.exports.bar = bar
 module.exports.layout = layout
 
+// Always measure from the press, never from the moving window.
+module.exports.dragPoint = function dragPoint(press, point) {
+  const dx = point.x - press.x
+  const dy = point.y - press.y
+  if (!press.dragged && Math.hypot(dx,dy) <= 5) return null
+  press.dragged = true
+  return {x:press.origin.x + dx, y:press.origin.y + dy}
+}

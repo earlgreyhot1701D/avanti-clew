@@ -13,7 +13,31 @@ window.addEventListener('DOMContentLoaded', () => {
   const bar = document.querySelector('#bar')
   const panel = document.querySelector('main')
   const send = (action,value) => ipcRenderer.send('bar', action, value)
-  bar.onclick = () => send('toggle')
+  // Native drag regions swallow click events. Capture only the active pointer.
+  let active = null
+  const coords = event => ({x:Math.round(event.screenX), y:Math.round(event.screenY)})
+  for (const region of document.querySelectorAll('header,nav')) {
+    region.onpointerdown = event => {
+      if (active !== null || event.button !== 0 || !event.isPrimary || event.target.closest('#choose,#close')) return
+      active = event.pointerId
+      region.setPointerCapture(active)
+      send('press',{...coords(event), toggle:region.tagName === 'HEADER'})
+    }
+    region.onpointermove = event => {
+      if (event.pointerId === active) send('move',coords(event))
+    }
+    region.onpointerup = event => {
+      if (event.pointerId !== active) return
+      active = null
+      send('release',coords(event))
+    }
+    region.onlostpointercapture = region.onpointercancel = event => {
+      if (event.pointerId !== active) return
+      active = null
+      send('cancel')
+    }
+  }
+  bar.onclick = event => { if (event.detail === 0) send('toggle') }
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') send('escape')
   })
@@ -27,8 +51,9 @@ window.addEventListener('DOMContentLoaded', () => {
   })
   panel.inert = true
   const content = document.querySelector('article')
-  new ResizeObserver(() => {
-    send('height', Math.ceil(content.getBoundingClientRect().height) + 60)
-  }).observe(content)
+  const observer = new ResizeObserver(() => {
+    send('height', {content:Math.ceil(content.getBoundingClientRect().height), alerts:!!document.querySelector('#alerts b')})
+  })
+  observer.observe(content)
+  observer.observe(document.querySelector('#alerts'))
 })
-

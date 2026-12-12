@@ -3,9 +3,9 @@ const {observe} = require('./status-reader')
 
 // Future: a project switcher could call select for one project at a time.
 module.exports = function selection({win, dialog, settings, prefs, remember}) {
-  let stop, busy = false
+  let stop, busy = false, sample = false
   function send(result) {
-    if (!win.isDestroyed()) win.webContents.send('status', {...result, warning:settings.warning})
+    if (!win.isDestroyed()) win.webContents.send('status', {...result, sample, warning:settings.warning})
   }
   function select(file, persist) {
     if (typeof file !== 'string' || !/^[A-Za-z]:[\\/]/.test(file) ||
@@ -15,6 +15,7 @@ module.exports = function selection({win, dialog, settings, prefs, remember}) {
       return
     }
     stop?.()
+    sample = path.resolve(file).toLowerCase() === path.join(__dirname,'status.json').toLowerCase()
     if (persist) {
       settings.selected = file
       delete settings.warning
@@ -25,7 +26,7 @@ module.exports = function selection({win, dialog, settings, prefs, remember}) {
   }
   win.on('closed', () => stop?.())
   return {
-    ready() { select(settings.selected ?? path.join(__dirname,'status.json'), false) },
+    ready() { select(settings.selected ?? path.join(__dirname,'build-status.json'), false) },
     async choose() {
       if (busy) return
       busy = true
@@ -40,4 +41,3 @@ module.exports = function selection({win, dialog, settings, prefs, remember}) {
     }
   }
 }
-
