@@ -1,6 +1,6 @@
 {
   "projectName": "Avanti Clew",
-  "lastUpdated": "2026-12-12T15:19:29.0015992-08:00",
+  "lastUpdated": "2026-12-12T15:20:57.4417545-08:00",
   "steps": [
     {
       "id": 1,
@@ -35,7 +35,7 @@
     {
       "id": 7,
       "name": "Block 6 — Security and verification",
-      "state": "in_progress"
+      "state": "done"
     }
   ]
 }

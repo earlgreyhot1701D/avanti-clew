@@ -9,7 +9,7 @@ module.exports = function selection({win, dialog, settings, prefs, remember}) {
   }
   function select(file, persist) {
     if (typeof file !== 'string' || !/^[A-Za-z]:[\\/]/.test(file) ||
-        path.resolve(file).toLowerCase() === prefs.toLowerCase()) {
+        path.dirname(path.resolve(file)).toLowerCase() === path.dirname(prefs).toLowerCase()) {
       stop?.()
       send({error:'Choose a local status file separate from app preferences.'})
       return
@@ -40,3 +40,4 @@ module.exports = function selection({win, dialog, settings, prefs, remember}) {
     }
   }
 }
+

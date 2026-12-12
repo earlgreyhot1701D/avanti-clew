@@ -8,3 +8,8 @@ test('sample has eight stages, all five states and three completed', () => {
   assert.deepEqual([...new Set(states)].sort(), ['blocked','done','failed_qa','in_progress','planned'])
   assert.equal(states.filter(state => state === 'done').length, 3)
 })
+test('build tracker follows the same contract', () => {
+  let tracker
+  try { tracker = require('./build-status.json') } catch (error) { assert.fail(error.message) }
+  assert.equal(require('./status-validator')(tracker).steps.length,7)
+})

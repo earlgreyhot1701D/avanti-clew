@@ -21,7 +21,7 @@ function openWindow() {
   })
   if (!position) win.center()
   const contents = win.webContents
-  const trusted = event => event.sender === contents && event.senderFrame === contents.mainFrame &&
+  const trusted = event => event.sender === contents && event.senderFrame && event.senderFrame === contents.mainFrame &&
     event.senderFrame.url === pathToFileURL(page).href
   contents.setWindowOpenHandler(() => ({action:'deny'}))
   contents.on('will-navigate', event => event.preventDefault())
@@ -38,11 +38,15 @@ function openWindow() {
 }
 
 app.whenReady().then(() => {
+  const allowed = new Set(['index.html','styles.css','renderer.js'].map(name =>
+    pathToFileURL(path.join(__dirname,name)).href))
+  session.defaultSession.setPermissionCheckHandler(() => false)
   session.defaultSession.setPermissionRequestHandler((_web, _permission, reply) => reply(false))
   session.defaultSession.webRequest.onBeforeRequest((request, reply) => {
-    reply({cancel: !request.url.startsWith('file:')})
+    reply({cancel: !allowed.has(request.url)})
   })
   openWindow()
 })
 app.on('window-all-closed', () => app.quit())
+
 

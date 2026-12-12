@@ -25,9 +25,12 @@ function load(file) {
 function save(file, position, selected) {
   try {
     fs.mkdirSync(path.dirname(file), {recursive:true})
-    fs.writeFileSync(file, JSON.stringify({position, selected}), {flag:'w'})
+    const temporary = file + '.' + require('node:crypto').randomUUID()
+    fs.writeFileSync(temporary, JSON.stringify({position, selected}), {flag:'wx'})
+    fs.renameSync(temporary, file)
     return true
   } catch { return false }
 }
 
 module.exports = {visiblePosition, load, save}
+
