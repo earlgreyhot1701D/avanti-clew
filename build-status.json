@@ -1,6 +1,6 @@
 {
   "projectName": "Avanti Clew",
-  "lastUpdated": "2026-12-12T15:15:17.7897696-08:00",
+  "lastUpdated": "2026-12-12T15:16:12.3369047-08:00",
   "steps": [
     {
       "id": 1,
@@ -15,12 +15,12 @@
     {
       "id": 3,
       "name": "Block 2 — Validation and rendering",
-      "state": "in_progress"
+      "state": "done"
     },
     {
       "id": 4,
       "name": "Block 3 — Desktop window",
-      "state": "planned"
+      "state": "in_progress"
     },
     {
       "id": 5,

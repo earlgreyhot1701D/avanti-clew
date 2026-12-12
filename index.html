@@ -1,3 +1,16 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Avanti Clew | Block 1</title><link rel="stylesheet" href="styles.css"></head>
-<body><main aria-label="Mission status"><header><span class="eyebrow">MISSION STATUS / MOCK</span><span class="signal">STATIC PREVIEW</span></header><section class="overview"><h1>Avanti Clew</h1><div class="metric"><strong>37.5%</strong><span>3 OF 8 COMPLETE</span></div><div class="meter" role="progressbar" aria-label="Steps completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="37.5"><span></span></div></section><ol class="stages" aria-label="Mission stages"><li class="done"><b>01</b><span>Requirements</span><small>✓ Done</small></li><li class="done"><b>02</b><span>Architecture</span><small>✓ Done</small></li><li class="done"><b>03</b><span>Console design</span><small>✓ Done</small></li><li class="active"><b>04</b><span>Interface build</span><small>● In progress</small></li><li class="blocked"><b>05</b><span>File integration</span><small>! Blocked</small></li><li class="failed"><b>06</b><span>Security review</span><small>× Failed QA</small></li><li class="planned"><b>07</b><span>Desktop testing</span><small>○ Planned</small></li><li class="planned"><b>08</b><span>Release</span><small>○ Planned</small></li></ol><dl class="summary"><div><dt>LAST DONE</dt><dd>Console design</dd></div><div><dt>CURRENT</dt><dd>Interface build</dd></div><div><dt>NEXT</dt><dd>File integration</dd></div></dl><footer>LAST UPDATED <time datetime="2026-12-12T14:30:00-08:00">Dec 12, 2026 · 14:30 UTC−08:00</time></footer></main></body></html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Avanti Clew</title><link rel="stylesheet" href="styles.css">
+<script defer src="renderer.js"></script></head>
+<body><main aria-label="Mission status">
+<header><span class="eyebrow">MISSION STATUS</span><span class="signal">Avanti Clew</span></header>
+<p id="message" role="status">Waiting for status…</p>
+<section id="display" hidden>
+<section class="overview"><h1></h1><div class="metric"><strong></strong><span></span></div>
+<div class="meter" role="progressbar" aria-label="Steps completed" aria-valuemin="0" aria-valuemax="100"><span></span></div></section>
+<ol class="stages" aria-label="Mission stages"></ol>
+<dl class="summary"><div><dt>LAST DONE</dt><dd id="last"></dd></div>
+<div><dt>CURRENT</dt><dd id="current"></dd></div><div><dt>NEXT</dt><dd id="next"></dd></div></dl>
+<footer>LAST UPDATED <time></time></footer></section></main></body></html>
