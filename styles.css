@@ -91,3 +91,6 @@ footer{height:auto;min-height:32px;flex-wrap:wrap;gap:3px;padding:5px 0}
 nav{position:sticky;top:0;z-index:2;background:var(--ink)}
 #stale{position:absolute;right:10px;top:30px;color:var(--amber);font-size:10px;font-weight:800}
 #bar:has(#stale:not([hidden])) #percent{align-self:start;font-size:20px!important}
+header{position:relative}
+#notice{position:absolute;inset:5px 8px auto 30px;background:var(--ink);color:var(--mint);padding:3px 6px;font-weight:700;pointer-events:none}
+#folder.issue{color:var(--amber)}

@@ -16,8 +16,9 @@ test('setup, temporary demo, root-only watch, recovery and remembered folder', {
     isDestroyed: () => false,
     webContents: {send(_,result) { if (result.error !== 'Reading status…') receive(result) }}
   }
+  const notices = []
   const chooser = selection({
-    win, settings, setup:()=>{expanded=true},
+    win, settings, notify:message=>notices.push(message), setup:()=>{expanded=true},
     dialog:{showOpenDialog:async(_,args)=>{options=args;return {filePaths:[root]}}},
     remember:()=>{saved=settings.folder}
   })
@@ -25,6 +26,8 @@ test('setup, temporary demo, root-only watch, recovery and remembered folder', {
     return new Promise(resolve => { receive = resolve; action() })
   }
   assert.equal((await result(chooser.ready)).setup,true)
+  chooser.refresh()
+  assert.equal(notices.pop(),'Choose a project first')
   assert.equal(expanded,true)
   assert.equal((await result(chooser.demo)).sample,true)
   assert.equal(saved,undefined)
@@ -36,6 +39,8 @@ test('setup, temporary demo, root-only watch, recovery and remembered folder', {
   const loaded = await result(()=>fs.copyFileSync('avanti.example.json',path.join(root,'avanti.json')))
   assert.equal(loaded.data.projectName,'My project')
   assert.equal(loaded.sample,false)
+  assert.equal((await result(chooser.refresh)).data.projectName,'My project')
+  assert.equal(notices.pop(),'Refreshed')
   await result(chooser.demo)
   assert.equal((await result(chooser.ready)).folder,path.basename(root))
 })

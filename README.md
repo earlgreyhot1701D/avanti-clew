@@ -23,6 +23,17 @@ npm start
 2. Click Choose project and pick that folder.
 3. Your agent keeps the file updated. The bar moves on its own.
 
+From the Avanti Clew checkout, replace the example path with your project folder. Run the first command only if you need a starter file.
+
+```powershell
+npm run init -- "C:\projects\my project"
+npm run check -- "C:\projects\my project"
+```
+
+**init** creates three planned placeholders and refuses to overwrite an existing file. **check** reads the file, counts each state and flags multiple active steps, future timestamps and updates older than 24 hours. Leftover placeholders produce a warning.
+
+Right-click anywhere for refresh, project selection, demo, help, hide or quit. The × collapses the console. Click the tray icon to restore it or right-click the icon to quit.
+
 Click the bar to expand it. Use **?** for setup help or **View demo** to try sample data.
 
 ## How it works
@@ -72,7 +83,9 @@ Paste [AGENT-INSTRUCTIONS.md](AGENT-INSTRUCTIONS.md) into your coding agent’s 
 
 ## What Avanti Clew does not do
 
-It reports what `avanti.json` says. It does not verify that work was done, run tests, or read your code. The viewer never writes to your project and never uses the network.
+The check confirms that the file is valid and fresh. It cannot confirm that the work is truly done. Only the separate init command creates a starter file.
+
+The viewer reports what `avanti.json` says. It does not verify that work was done, run tests, or read your code. The viewer never writes to your project and never uses the network.
 
 ## How it was built
 

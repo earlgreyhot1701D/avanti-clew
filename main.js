@@ -25,7 +25,7 @@ function openWindow() {
     event.senderFrame.url === pathToFileURL(page).href
   contents.setWindowOpenHandler(() => ({action:'deny'}))
   contents.on('will-navigate', event => event.preventDefault())
-  ipcMain.on('close-window', event => { if (trusted(event)) win.close() })
+  ipcMain.on('collapse', event => { if (trusted(event)) resize(false) })
   // Future: remembering expanded mode is deliberately disabled.
   let expanded = false, hovering = false, choosing = false
   let compact = state.bar.height, height = compact, up = false, press
@@ -104,7 +104,7 @@ function openWindow() {
     const {x,y} = expanded ? anchor : win.getBounds()
     if (!state.save(prefs, {x,y}, settings.folder)) dialog.showErrorBox('Avanti Clew','Could not save preferences.')
   }
-  const selection = require('./selection')({win,dialog,settings,remember,setup:()=>resize(true)})
+  const selection = require('./selection')({win,dialog,settings,remember,setup:()=>resize(true),notify:message=>notify(message)})
   ipcMain.on('demo', event => { if (trusted(event)) selection.demo() })
   ipcMain.handle('starter', (event,kind,copy) => {
     if (!trusted(event)) return
@@ -117,17 +117,24 @@ function openWindow() {
     } catch { return {error:'Could not ' + (copy ? 'copy ' : 'load ') + name + '.'} }
   })
   ipcMain.on('ready', event => { if (trusted(event)) selection.ready() })
-  ipcMain.on('choose', async event => {
-    if (!trusted(event) || choosing) return
+  async function choose() {
+    if (choosing) return
     choosing = true
     try { await selection.choose() } finally { choosing = false }
+  }
+  ipcMain.on('choose', event => { if (trusted(event)) choose() })
+  const notify = require('./controls')(require('electron'),win,{
+    choose, refresh:selection.refresh, demo:selection.demo,
+    help() { resize(true); contents.send('show-help') },
+    collapse() { resize(false) }
   })
   win.on('close', remember)
   win.loadFile(page).catch(() => dialog.showErrorBox('Avanti Clew','Could not open the interface.'))
 }
 
 app.whenReady().then(() => {
-  const allowed = new Set(['index.html','styles.css','renderer.js'].map(name =>
+  require('electron').Menu.setApplicationMenu(null)
+  const allowed = new Set(['index.html','styles.css','renderer.js','tracking.js'].map(name =>
     pathToFileURL(path.join(__dirname,name)).href))
   session.defaultSession.setPermissionCheckHandler(() => false)
   session.defaultSession.setPermissionRequestHandler((_web, _permission, reply) => reply(false))

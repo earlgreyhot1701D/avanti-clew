@@ -3,7 +3,8 @@ contextBridge.exposeInMainWorld('clew', {
   demo: () => ipcRenderer.send('demo'),
   starter: (kind,copy) => ipcRenderer.invoke('starter',kind,copy),
   choose: () => ipcRenderer.send('choose'),
-  close: () => ipcRenderer.send('close-window'),
+  collapse: () => ipcRenderer.send('collapse'),
+  onHelp: callback => { ipcRenderer.on('show-help', () => callback()) },
   subscribe: callback => {
     ipcRenderer.on('status', (_event, value) => callback(value))
     ipcRenderer.send('ready')
@@ -14,6 +15,14 @@ contextBridge.exposeInMainWorld('clew', {
 window.addEventListener('DOMContentLoaded', () => {
   const bar = document.querySelector('#bar')
   const panel = document.querySelector('main')
+  const notice = document.querySelector('#notice')
+  let timeout
+  ipcRenderer.on('notice', (_event,message) => {
+    clearTimeout(timeout)
+    notice.textContent = message
+    notice.hidden = false
+    timeout = setTimeout(()=>{ notice.hidden = true },1800)
+  })
   const send = (action,value) => ipcRenderer.send('bar', action, value)
   // Native drag regions swallow click events. Capture only the active pointer.
   let active = null

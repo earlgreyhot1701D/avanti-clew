@@ -9,6 +9,8 @@ test('renderer recovers and distinguishes all progress states', t => {
     return nodes.get(key)
   }
   let render
+  global.tracking = require('./tracking')
+  t.after(()=>{delete global.tracking})
   global.document = {querySelector:query, createElement:element}
   global.window = {clew:{subscribe(fn){ render = fn }}}
   t.after(() => { delete global.document; delete global.window })
@@ -32,11 +34,14 @@ test('renderer recovers and distinguishes all progress states', t => {
       [-60000,'Timestamp is 1 minute ahead',false]
     ]) {
       Date.now = () => Date.parse(sample.lastUpdated) + elapsed
-      render({sample:true,data:sample,stats:progress(sample.steps)})
+      render({folder:"Real",data:sample,stats:progress(sample.steps)})
+      assert.match(query("#folder").textContent, /Real · 4 steps/)
+      assert.equal(query("#folder").textContent.includes("TRACKING OK"),!stale && elapsed>=0)
       assert.equal(query('#age').textContent,label)
       assert.equal(query('#stale').hidden,!stale)
     }
   } finally { Date.now = original }
+  render({sample:true,data:sample,stats:progress(sample.steps)})
   assert.equal(query('#now').textContent,'NOW · Step 3')
   assert.equal(query('#percent').textContent,'0%')
   assert.deepEqual(query('#alerts').children.map(node=>node.textContent),['! 2 BLOCKED','× 1 QA FAILED'])

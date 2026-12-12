@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Avanti Clew</title><link rel="stylesheet" href="styles.css">
-<script defer src="renderer.js"></script></head>
+<script defer src="tracking.js"></script><script defer src="renderer.js"></script></head>
 <body>
 <header>
   <div class="grip" title="Drag to move"></div>
@@ -12,10 +12,11 @@
     <span id="stale" hidden>STALE</span><span id="percent">—</span><span id="now">Waiting for status…</span>
     <span class="meter" aria-hidden="true"></span>
   </button>
+  <span id="notice" role="status" hidden></span>
 </header>
 <main id="panel">
   <article>
-    <nav><span>AVANTI CLEW</span><button id="help" aria-label="Help" aria-expanded="false" aria-controls="setup">?</button><button id="choose">Choose project</button><button id="close" aria-label="Close">×</button></nav>
+    <nav><span>AVANTI CLEW</span><button id="help" aria-label="Help" aria-expanded="false" aria-controls="setup">?</button><button id="choose">Choose project</button><button id="close" aria-label="Collapse" title="Collapse">×</button></nav>
     <div id="folder" hidden></div>
     <section id="setup" hidden>
       <h2>Connect a project</h2>

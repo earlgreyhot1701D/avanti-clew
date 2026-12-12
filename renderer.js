@@ -64,18 +64,17 @@ function draw(data, stats, percent) {
   get('#percent').style.fontSize = String(percent).length > 4 ? '20px' : '28px'
   get('strong').style.fontSize = String(percent).length > 5 ? '29px' : '48px'
 }
-let stamp, timer, revision = 0
+let project, timer, revision = 0
 function updateAge(now = Date.now()) {
-  if (!stamp) return
-  const ms = now - Date.parse(stamp)
-  const minutes = Math.floor(Math.abs(ms)/60000)
-  const hours = Math.floor(minutes/60)
-  const days = Math.floor(hours/24)
-  const amount = days || hours || minutes
-  const unit = days ? 'day' : hours ? 'hour' : 'minute'
-  const duration = amount + ' ' + unit + (amount === 1 ? '' : 's')
-  const stale = ms > 86400000
-  const age = !minutes ? 'Updated just now' : ms < 0 ? 'Timestamp is ' + duration + ' ahead' : 'Updated ' + duration + ' ago'
+  if (!project) return
+  const {data,folder} = project
+  const {age,stale,issues} = tracking(data,now)
+  if (folder) {
+    const total = data.steps.length
+    get('#folder').className = issues.length ? 'issue' : ''
+    get('#folder').textContent = [issues.join(' · ') || 'TRACKING OK',folder,
+      total + (total === 1 ? ' step' : ' steps'),age.charAt(0).toLowerCase()+age.slice(1)].join(' · ')
+  }
   get('#age').textContent = (stale ? 'STALE · ' : '') + age
   get('#stale').hidden = !stale
   get('#stale').title = age
@@ -100,17 +99,18 @@ async function starter(kind,copy) {
 function render({data, stats, error, warning, sample, setup, folder, missing}) {
   revision++
   clearInterval(timer)
-  stamp = null
+  project = null
   get('#stale').hidden = true
   get('#folder').hidden = !folder
-  get('#folder').textContent = folder ? 'Folder · ' + folder : ''
+  get('#folder').className = error ? 'issue' : ''
+  get('#folder').textContent = folder ? [folder,error].filter(Boolean).join(' · ') : ''
   get('#missing').hidden = !missing
   get('#feedback').textContent = ''
   if (missing) starter('template',false)
   if (setup || error === 'Reading status…') help(!!setup)
   get('#sample').hidden = !sample
   get('#display').hidden = true
-  let message = error
+  let message = folder ? null : error
   if (!error && !setup) {
     if (stats.ambiguous) message = 'Multiple steps in progress. Current and next are ambiguous.'
     else if (stats.complete) message = 'Mission complete.'
@@ -135,7 +135,7 @@ function render({data, stats, error, warning, sample, setup, folder, missing}) {
   get('.stages').replaceChildren()
   for (const step of data.steps) get('.stages').append(stage(step))
   for (const key of ['last','current','next']) get('#' + key).textContent = stats[key]
-  stamp = data.lastUpdated
+  project = {data,folder}
   updateAge()
   timer = setInterval(updateAge, 30000)
   timer.unref?.()
@@ -145,10 +145,11 @@ function render({data, stats, error, warning, sample, setup, folder, missing}) {
   })
   get('#display').hidden = false
 }
+window.clew?.onHelp?.(() => help(true))
 window.clew?.subscribe(render)
 // Future: optional completion sound or flash belongs here.
 
-get('#close').onclick = () => window.clew.close()
+get('#close').onclick = () => window.clew.collapse()
 get('#choose').onclick = () => window.clew.choose()
 get('#help').onclick = () => help(get('#setup').hidden)
 get('#demo').onclick = () => window.clew.demo()

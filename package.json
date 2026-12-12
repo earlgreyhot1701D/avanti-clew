@@ -6,7 +6,9 @@
   "scripts": {
     "start": "node launch.js",
     "test": "node --test",
-    "postinstall": "node install-electron.js"
+    "postinstall": "node install-electron.js",
+    "init": "node project-cli.js init",
+    "check": "node project-cli.js check"
   },
   "devDependencies": {
     "electron": "45.7.0"

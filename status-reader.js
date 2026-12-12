@@ -55,11 +55,16 @@ function observe(file, publish) {
   }
   watch()
   refresh()
-  return () => {
+  function stop() {
     closed = true
     clearTimeout(timer)
     clearTimeout(fallback)
     watcher?.close()
   }
+  stop.refresh = () => {
+    clearTimeout(timer)
+    return refresh()
+  }
+  return stop
 }
 module.exports = {read, observe}
