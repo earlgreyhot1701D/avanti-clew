@@ -18,6 +18,40 @@ function stage(step) {
   return item
 }
 
+function draw(data, stats, percent) {
+  const meter = get('.meter')
+  const alerts = get('#alerts')
+  meter.replaceChildren()
+  alerts.replaceChildren()
+  const arc = 240 / data.steps.length
+  const stops = []
+  const issues = new Set()
+  for (const [index, step] of data.steps.entries()) {
+    const [style,label] = styles[step.state]
+    const segment = document.createElement('i')
+    segment.className = style
+    meter.append(segment)
+    const shade = {done:'mint',active:'ice',planned:'steel',blocked:'amber',failed:'coral'}[style]
+    const end = (index + 1) * arc
+    stops.push('var(--' + shade + ') ' + index * arc + 'deg ' + (end - Math.min(2,arc/8)) + 'deg',
+      'transparent 0 ' + end + 'deg')
+    if ((style === 'blocked' || style === 'failed') && !issues.has(style)) {
+      const badge = document.createElement('b')
+      badge.className = style
+      badge.title = label
+      badge.setAttribute('aria-label',label)
+      badge.textContent = label[0]
+      alerts.append(badge)
+      issues.add(style)
+    }
+  }
+  get('#ring').style.background = 'conic-gradient(from 240deg,' + stops.join(',') + ',transparent 360deg)'
+  get('#project').textContent = data.projectName
+  get('#now').textContent = stats.complete ? 'Mission complete' : stats.current
+  get('#percent').textContent = percent + '%'
+  get('#percent').style.fontSize = String(percent).length > 4 ? '20px' : '28px'
+  get('strong').style.fontSize = String(percent).length > 5 ? '29px' : '48px'
+}
 // Only the main process supplies validated data and calculated progress.
 function render({data, stats, error, warning}) {
   get('#display').hidden = true
@@ -31,17 +65,27 @@ function render({data, stats, error, warning}) {
   }
   get('#message').textContent = [warning,message].filter(Boolean).join(' ')
   get('#message').hidden = !warning && !message
-  if (error) return
+  if (error) {
+    get('#project').textContent = 'Avanti Clew'
+    get('#percent').textContent = '—'
+    get('#now').textContent = error
+    get('.meter').replaceChildren()
+    get('#alerts').replaceChildren()
+    return
+  }
   get('h1').textContent = data.projectName
   const percent = Number(stats.percent.toFixed(4))
   get('strong').textContent = percent + '%'
   get('.metric span').textContent = stats.count + ' OF ' + data.steps.length + ' COMPLETE'
-  get('.meter').setAttribute('aria-valuenow', String(percent))
-  get('.meter span').style.width = stats.percent + '%'
+  get('.gauge').setAttribute('aria-valuenow', String(percent))
+  draw(data, stats, percent)
   get('.stages').replaceChildren()
   for (const step of data.steps) get('.stages').append(stage(step))
   for (const key of ['last','current','next']) get('#' + key).textContent = stats[key]
-  get('time').dateTime = get('time').textContent = data.lastUpdated
+  get('time').dateTime = data.lastUpdated
+  get('time').textContent = new Date(data.lastUpdated).toLocaleString('en-US', {
+    month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit', timeZoneName:'short'
+  })
   get('#display').hidden = false
 }
 window.clew?.subscribe(render)
@@ -49,5 +93,3 @@ window.clew?.subscribe(render)
 
 get('#close').onclick = () => window.clew.close()
 get('#choose').onclick = () => window.clew.choose()
-
-

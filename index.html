@@ -4,15 +4,27 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Avanti Clew</title><link rel="stylesheet" href="styles.css">
 <script defer src="renderer.js"></script></head>
-<body><main aria-label="Mission status">
-<header><span class="eyebrow">MISSION STATUS</span><span class="signal">Avanti Clew</span><button id="choose">Choose file</button><button id="close" aria-label="Close">×</button></header>
-<p id="message" role="status">Waiting for status…</p>
-<section id="display" hidden>
-<section class="overview"><h1></h1><div class="metric"><strong></strong><span></span></div>
-<div class="meter" role="progressbar" aria-label="Steps completed" aria-valuemin="0" aria-valuemax="100"><span></span></div></section>
-<ol class="stages" aria-label="Mission stages"></ol>
-<dl class="summary"><div><dt>LAST DONE</dt><dd id="last"></dd></div>
-<div><dt>CURRENT</dt><dd id="current"></dd></div><div><dt>NEXT</dt><dd id="next"></dd></div></dl>
-<footer>LAST UPDATED <time></time></footer></section></main></body></html>
-
-
+<body>
+<header>
+  <div class="grip" title="Drag to move"></div>
+  <button id="bar" aria-expanded="false" aria-controls="panel">
+    <span id="project">Avanti Clew</span><span id="alerts"></span>
+    <span id="percent">—</span><span id="now">Waiting for status…</span>
+    <span class="meter" aria-hidden="true"></span>
+  </button>
+</header>
+<main id="panel">
+  <article>
+    <nav><span>AVANTI CLEW</span><button id="choose">Choose file</button><button id="close" aria-label="Close">×</button></nav>
+    <p id="message" role="status">Waiting for status…</p>
+    <section id="display" hidden>
+      <h1></h1>
+      <div class="gauge" role="progressbar" aria-label="Steps completed">
+        <div id="ring"></div><strong></strong><div class="metric"><span></span></div>
+      </div>
+      <dl><div><dt>Last done</dt><dd id="last"></dd></div><div><dt>Current</dt><dd id="current"></dd></div><div><dt>Next</dt><dd id="next"></dd></div></dl>
+      <ol class="stages" aria-label="Flight path"></ol>
+      <footer>Updated <time></time></footer>
+    </section>
+  </article>
+</main></body></html>

@@ -1,13 +1,13 @@
 const fs = require('node:fs')
 const path = require('node:path')
 
-function visiblePosition(position, displays) {
+function visiblePosition(position, displays, size = {width:400,height:120}) {
   const {x,y} = position || {}
   if (![x,y].every(Number.isSafeInteger)) return null
   for (const {workArea: area} of displays) {
-    const overlap = Math.min(x + 400, area.x + area.width) - Math.max(x, area.x)
-    if (overlap >= 240 && y >= area.y && y + 120 <= area.y + area.height &&
-        x + 400 <= area.x + area.width) return {x,y}
+    const overlap = Math.min(x + size.width, area.x + area.width) - Math.max(x, area.x)
+    if (overlap >= size.width && y >= area.y && y + size.height <= area.y + area.height &&
+        x + size.width <= area.x + area.width) return {x,y}
   }
   return null
 }
@@ -33,4 +33,20 @@ function save(file, position, selected) {
 }
 
 module.exports = {visiblePosition, load, save}
+
+const bar = {width:320, height:60}
+
+// Future: optional corner snapping after dragging.
+function layout(anchor, area, height) {
+  const width = Math.min(bar.width, area.width)
+  const x = Math.max(area.x, Math.min(anchor.x, area.x + area.width - width))
+  const y = Math.max(area.y, Math.min(anchor.y, area.y + area.height - bar.height))
+  const below = area.y + area.height - y
+  const above = y + bar.height - area.y
+  const up = height > below && above > below
+  height = Math.min(height, up ? above : below)
+  return {up, bounds:{x, y:up ? y + bar.height - height : y, width, height}}
+}
+module.exports.bar = bar
+module.exports.layout = layout
 

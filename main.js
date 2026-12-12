@@ -10,9 +10,9 @@ app.setPath('sessionData', app.getPath('userData'))
 
 function openWindow() {
   const settings = state.load(prefs)
-  const position = state.visiblePosition(settings.position, screen.getAllDisplays())
+  const position = state.visiblePosition(settings.position, screen.getAllDisplays(), state.bar)
   const win = new BrowserWindow({
-    width:400, height:440, frame:false, alwaysOnTop:true, backgroundColor:'#10151c',
+    ...state.bar, frame:false, thickFrame:false, alwaysOnTop:true, backgroundColor:'#10151c',
     resizable:false, ...position,
     webPreferences:{
       preload:path.join(__dirname,'preload.js'), contextIsolation:true,
@@ -26,13 +26,64 @@ function openWindow() {
   contents.setWindowOpenHandler(() => ({action:'deny'}))
   contents.on('will-navigate', event => event.preventDefault())
   ipcMain.on('close-window', event => { if (trusted(event)) win.close() })
+  // Future: remembering expanded mode is deliberately disabled.
+  let expanded = false, hovering = false, choosing = false
+  let height = state.bar.height
+  let anchor = win.getBounds()
+  function opacity() {
+    win.setOpacity(expanded || hovering || win.isFocused() ? 1 : 0.89)
+  }
+  function resize(open) {
+    if (!expanded) anchor = win.getBounds()
+    expanded = open
+    const area = screen.getDisplayMatching(anchor).workArea
+    const view = state.layout(anchor, area, open ? height : state.bar.height)
+    win.setBounds(view.bounds)
+    contents.send('mode', open, view.up)
+    opacity()
+  }
+  win.on('focus', opacity)
+  win.on('blur', () => {
+    if (expanded && !choosing) resize(false)
+    else opacity()
+  })
+  win.on('moved', () => {
+    if (!expanded) return
+    const bounds = win.getBounds()
+    const expected = state.layout(anchor, screen.getDisplayMatching(anchor).workArea, height)
+    if (bounds.x !== expected.bounds.x || bounds.y !== expected.bounds.y) {
+      anchor = {x:bounds.x,y:bounds.y + (expected.up ? bounds.height - state.bar.height : 0), ...state.bar}
+      resize(true)
+    }
+  })
+  const adjust = () => resize(expanded)
+  screen.on('display-removed', adjust)
+  screen.on('display-metrics-changed', adjust)
+  win.on('closed', () => {
+    screen.off('display-removed', adjust)
+    screen.off('display-metrics-changed', adjust)
+  })
+  ipcMain.on('bar', (event, action, value) => {
+    if (!trusted(event)) return
+    if (action === 'toggle') resize(!expanded)
+    if (action === 'escape' && expanded) resize(false)
+    if (action === 'hover') { hovering = value === true; opacity() }
+    if (action === 'height' && Number.isSafeInteger(value) && value > state.bar.height && value !== height) {
+      height = value
+      if (expanded) resize(true)
+    }
+  })
   function remember() {
-    const [x,y] = win.getPosition()
+    const {x,y} = expanded ? anchor : win.getBounds()
     if (!state.save(prefs, {x,y}, settings.selected)) dialog.showErrorBox('Avanti Clew','Could not save preferences.')
   }
   const selection = require('./selection')({win,dialog,settings,prefs,remember})
   ipcMain.on('ready', event => { if (trusted(event)) selection.ready() })
-  ipcMain.on('choose', event => { if (trusted(event)) selection.choose() })
+  ipcMain.on('choose', async event => {
+    if (!trusted(event) || choosing) return
+    choosing = true
+    try { await selection.choose() } finally { choosing = false }
+  })
   win.on('close', remember)
   win.loadFile(page).catch(() => dialog.showErrorBox('Avanti Clew','Could not open the interface.'))
 }
@@ -48,5 +99,3 @@ app.whenReady().then(() => {
   openWindow()
 })
 app.on('window-all-closed', () => app.quit())
-
-

@@ -25,3 +25,23 @@ test('preferences round trip and unreadable content falls back with a warning', 
   fs.writeFileSync(file,'{')
   assert.match(load(file).warning,/preferences/)
 })
+
+const {layout,bar} = require('./window-state')
+const area = {x:-1200,y:20,width:1200,height:800}
+test('compact anchor at bottom right is reachable and restored after growing up', () => {
+  const anchor = {x:-320,y:760}
+  assert.deepEqual(visiblePosition(anchor,[{workArea:area}],bar),anchor)
+  assert.deepEqual(layout(anchor,area,600),{up:true,bounds:{x:-320,y:220,width:320,height:600}})
+  assert.deepEqual(layout(anchor,area,60).bounds,{...anchor,...bar})
+})
+test('grow down when possible and cap long content to the larger side', () => {
+  const anchor = {x:-900,y:100}
+  assert.deepEqual(layout(anchor,area,500),{up:false,bounds:{...anchor,width:320,height:500}})
+  assert.equal(layout(anchor,area,2000).bounds.height,720)
+  assert.equal(layout({...anchor,y:500},area,2000).bounds.height,540)
+})
+test('clamp after display changes without modifying the original position', () => {
+  const anchor = {x:450,y:-50}
+  assert.deepEqual(layout(anchor,area,60).bounds,{x:-320,y:20,...bar})
+  assert.deepEqual(anchor,{x:450,y:-50})
+})

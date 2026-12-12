@@ -11,5 +11,8 @@ test('sample has eight stages, all five states and three completed', () => {
 test('build tracker follows the same contract', () => {
   let tracker
   try { tracker = require('./build-status.json') } catch (error) { assert.fail(error.message) }
-  assert.equal(require('./status-validator')(tracker).steps.length,7)
+  const steps = require('./status-validator')(tracker).steps
+  assert.deepEqual(steps.slice(0,7).map(step => step.id),[1,2,3,4,5,6,7])
+  assert.equal(steps.length,8)
+  assert.match(steps[7].name,/^Block 7 /)
 })

@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const progress = require('./progress')
 test('renderer recovers and distinguishes all progress states', t => {
   const nodes = new Map()
-  const element = () => ({style:{}, append(){}, replaceChildren(){}, setAttribute(){}})
+  const element = () => ({style:{}, children:[], append(node){this.children.push(node)}, replaceChildren(){this.children=[]}, setAttribute(){}})
   const query = key => {
     if (!nodes.has(key)) nodes.set(key,element())
     return nodes.get(key)
@@ -13,7 +13,19 @@ test('renderer recovers and distinguishes all progress states', t => {
   global.window = {clew:{subscribe(fn){ render = fn }}}
   t.after(() => { delete global.document; delete global.window })
   require('./renderer')
+  const sample = {projectName:'Console',lastUpdated:'2026-12-12T14:30:00-08:00',
+    steps:['blocked','failed_qa','blocked','in_progress'].map((state,i)=>({id:i+1,state,name:'Step '+i}))}
+  render({data:sample,stats:progress(sample.steps)})
+  assert.equal(query('#now').textContent,'Step 3')
+  assert.equal(query('#percent').textContent,'0%')
+  assert.deepEqual(query('#alerts').children.map(node=>node.textContent),['!','×'])
+  assert.equal(query('.meter').children.length,4)
+  assert.equal(query('#ring').style.background.match(/var\(/g).length,4)
+  assert.equal(query('time').dateTime,sample.lastUpdated)
+  assert.match(query('time').textContent,/2026.*[AP]M/)
   render({error:'Malformed JSON.'})
+  assert.equal(query('#alerts').children.length,0)
+  assert.equal(query('#now').textContent,'Malformed JSON.')
   assert.equal(query('#display').hidden,true)
   assert.match(query('#message').textContent,/Malformed/)
   for (const [state, message, percentage] of [
