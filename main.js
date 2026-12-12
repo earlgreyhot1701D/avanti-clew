@@ -30,6 +30,9 @@ function openWindow() {
     const [x,y] = win.getPosition()
     if (!state.save(prefs, {x,y}, settings.selected)) dialog.showErrorBox('Avanti Clew','Could not save preferences.')
   }
+  const selection = require('./selection')({win,dialog,settings,prefs,remember})
+  ipcMain.on('ready', event => { if (trusted(event)) selection.ready() })
+  ipcMain.on('choose', event => { if (trusted(event)) selection.choose() })
   win.on('close', remember)
   win.loadFile(page).catch(() => dialog.showErrorBox('Avanti Clew','Could not open the interface.'))
 }
@@ -42,3 +45,4 @@ app.whenReady().then(() => {
   openWindow()
 })
 app.on('window-all-closed', () => app.quit())
+

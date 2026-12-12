@@ -1,6 +1,6 @@
 {
   "projectName": "Avanti Clew",
-  "lastUpdated": "2026-12-12T15:17:56.3662148-08:00",
+  "lastUpdated": "2026-12-12T15:18:39.7579547-08:00",
   "steps": [
     {
       "id": 1,
@@ -25,12 +25,12 @@
     {
       "id": 5,
       "name": "Block 4 — File selection and watching",
-      "state": "in_progress"
+      "state": "done"
     },
     {
       "id": 6,
       "name": "Block 5 — Error recovery",
-      "state": "planned"
+      "state": "in_progress"
     },
     {
       "id": 7,

@@ -40,3 +40,4 @@ window.clew?.subscribe(render)
 // Future: optional completion sound or flash belongs here.
 
 get('#close').onclick = () => window.clew.close()
+get('#choose').onclick = () => window.clew.choose()
