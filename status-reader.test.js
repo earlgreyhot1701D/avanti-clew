@@ -26,7 +26,7 @@ test('observe atomic replacement in the same folder', {timeout:5000}, async t =>
       if (result.error) return reject(Error(result.error))
       if (!first) return result.data.projectName === 'Avanti Clew' ? resolve() : reject(Error('stale data'))
       first = false
-      fs.copyFileSync('build-status.json',file+'.tmp')
+      fs.copyFileSync('avanti.json',file+'.tmp')
       fs.renameSync(file+'.tmp', file)
     })
     t.after(stop)

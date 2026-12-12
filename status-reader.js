@@ -23,7 +23,7 @@ async function read(file) {
       return {data, stats:progress(data.steps)}
     } catch (cause) { error = 'Invalid status. ' + cause.message }
   }
-  return {error}
+  return {error, missing:error === 'Status file missing.'}
 }
 
 function observe(file, publish) {

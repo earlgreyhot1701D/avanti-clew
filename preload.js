@@ -1,5 +1,7 @@
 const {contextBridge, ipcRenderer} = require('electron')
 contextBridge.exposeInMainWorld('clew', {
+  demo: () => ipcRenderer.send('demo'),
+  starter: (kind,copy) => ipcRenderer.invoke('starter',kind,copy),
   choose: () => ipcRenderer.send('choose'),
   close: () => ipcRenderer.send('close-window'),
   subscribe: callback => {
@@ -18,7 +20,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const coords = event => ({x:Math.round(event.screenX), y:Math.round(event.screenY)})
   for (const region of document.querySelectorAll('header,nav')) {
     region.onpointerdown = event => {
-      if (active !== null || event.button !== 0 || !event.isPrimary || event.target.closest('#choose,#close')) return
+      if (active !== null || event.button !== 0 || !event.isPrimary || event.target.closest('#choose,#close,#help')) return
       active = event.pointerId
       region.setPointerCapture(active)
       send('press',{...coords(event), toggle:region.tagName === 'HEADER'})

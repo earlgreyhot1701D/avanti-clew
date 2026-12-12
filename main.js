@@ -102,9 +102,20 @@ function openWindow() {
   })
   function remember() {
     const {x,y} = expanded ? anchor : win.getBounds()
-    if (!state.save(prefs, {x,y}, settings.selected)) dialog.showErrorBox('Avanti Clew','Could not save preferences.')
+    if (!state.save(prefs, {x,y}, settings.folder)) dialog.showErrorBox('Avanti Clew','Could not save preferences.')
   }
-  const selection = require('./selection')({win,dialog,settings,prefs,remember})
+  const selection = require('./selection')({win,dialog,settings,remember,setup:()=>resize(true)})
+  ipcMain.on('demo', event => { if (trusted(event)) selection.demo() })
+  ipcMain.handle('starter', (event,kind,copy) => {
+    if (!trusted(event)) return
+    const name = kind === 'template' ? 'avanti.example.json' : kind === 'agent' ? 'AGENT-INSTRUCTIONS.md' : null
+    if (!name) return
+    try {
+      const text = require('node:fs').readFileSync(path.join(__dirname,name),'utf8')
+      if (copy === true) require('electron').clipboard.writeText(text)
+      return {text}
+    } catch { return {error:'Could not ' + (copy ? 'copy ' : 'load ') + name + '.'} }
+  })
   ipcMain.on('ready', event => { if (trusted(event)) selection.ready() })
   ipcMain.on('choose', async event => {
     if (!trusted(event) || choosing) return

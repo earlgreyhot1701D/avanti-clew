@@ -1,1 +1,14 @@
-{"name":"avanti-clew","version":"0.1.0","private":true,"main":"main.js","scripts":{"start":"node launch.js","test":"node --test"},"devDependencies":{"electron":"45.7.0"}}
+{
+  "name": "avanti-clew",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "node launch.js",
+    "test": "node --test",
+    "postinstall": "node install-electron.js"
+  },
+  "devDependencies": {
+    "electron": "45.7.0"
+  }
+}

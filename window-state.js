@@ -16,17 +16,17 @@ function load(file) {
   try {
     const value = JSON.parse(fs.readFileSync(file, 'utf8'))
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error()
-    return {position:value.position, selected:value.selected}
+    return {position:value.position, folder:value.folder}
   } catch (error) {
     return error.code === 'ENOENT' ? {} : {warning:'Could not load preferences. Using defaults.'}
   }
 }
 
-function save(file, position, selected) {
+function save(file, position, folder) {
   try {
     fs.mkdirSync(path.dirname(file), {recursive:true})
     const temporary = file + '.' + require('node:crypto').randomUUID()
-    fs.writeFileSync(temporary, JSON.stringify({position, selected}), {flag:'wx'})
+    fs.writeFileSync(temporary, JSON.stringify({position, folder}), {flag:'wx'})
     fs.renameSync(temporary, file)
     return true
   } catch { return false }

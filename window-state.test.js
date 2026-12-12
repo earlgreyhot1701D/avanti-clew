@@ -19,9 +19,9 @@ test('preferences round trip and unreadable content falls back with a warning', 
   const file = path.join(dir,'preferences.json')
   assert.deepEqual(load(file),{})
   const position = {x:-123,y:100}
-  assert.equal(save(file,position,'first.json'),true)
-  assert.equal(save(file,position,'second.json'),true)
-  assert.deepEqual(load(file),{position,selected:'second.json'})
+  assert.equal(save(file,position,'first'),true)
+  assert.equal(save(file,position,'second'),true)
+  assert.deepEqual(load(file),{position,folder:'second'})
   fs.writeFileSync(file,'{')
   assert.match(load(file).warning,/preferences/)
 })

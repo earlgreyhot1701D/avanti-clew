@@ -1,0 +1,21 @@
+{
+  "projectName": "My project",
+  "lastUpdated": "2026-12-12T14:30:00-08:00",
+  "steps": [
+    {
+      "id": 1,
+      "name": "Plan the work",
+      "state": "done"
+    },
+    {
+      "id": 2,
+      "name": "Build the first feature",
+      "state": "in_progress"
+    },
+    {
+      "id": 3,
+      "name": "Test the feature",
+      "state": "planned"
+    }
+  ]
+}

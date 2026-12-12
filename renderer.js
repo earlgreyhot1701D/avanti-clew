@@ -64,24 +64,64 @@ function draw(data, stats, percent) {
   get('#percent').style.fontSize = String(percent).length > 4 ? '20px' : '28px'
   get('strong').style.fontSize = String(percent).length > 5 ? '29px' : '48px'
 }
+let stamp, timer, revision = 0
+function updateAge(now = Date.now()) {
+  if (!stamp) return
+  const ms = now - Date.parse(stamp)
+  const minutes = Math.floor(Math.abs(ms)/60000)
+  const hours = Math.floor(minutes/60)
+  const days = Math.floor(hours/24)
+  const amount = days || hours || minutes
+  const unit = days ? 'day' : hours ? 'hour' : 'minute'
+  const duration = amount + ' ' + unit + (amount === 1 ? '' : 's')
+  const stale = ms > 86400000
+  const age = !minutes ? 'Updated just now' : ms < 0 ? 'Timestamp is ' + duration + ' ahead' : 'Updated ' + duration + ' ago'
+  get('#age').textContent = (stale ? 'STALE · ' : '') + age
+  get('#stale').hidden = !stale
+  get('#stale').title = age
+  get('#age').className = stale ? 'stale' : ''
+}
+function help(show) {
+  get('#setup').hidden = !show
+  get('#help').setAttribute('aria-expanded',String(show))
+  if (show) get('#panel').scrollTop = 0
+}
+async function starter(kind,copy) {
+  const request = revision
+  const target = get(copy ? '#feedback' : '#example')
+  try {
+    const result = await window.clew.starter(kind,copy)
+    if (request !== revision) return
+    target.textContent = result.error || (copy ? (kind === 'agent' ? 'Agent instructions copied.' : 'Template copied.') : result.text)
+  } catch { target.textContent = 'Could not access the starter material.' }
+}
+
 // Only the main process supplies validated data and calculated progress.
-function render({data, stats, error, warning, sample}) {
+function render({data, stats, error, warning, sample, setup, folder, missing}) {
+  revision++
+  clearInterval(timer)
+  stamp = null
+  get('#stale').hidden = true
+  get('#folder').hidden = !folder
+  get('#folder').textContent = folder ? 'Folder · ' + folder : ''
+  get('#missing').hidden = !missing
+  get('#feedback').textContent = ''
+  if (missing) starter('template',false)
+  if (setup || error === 'Reading status…') help(!!setup)
   get('#sample').hidden = !sample
   get('#display').hidden = true
   let message = error
-  if (!error) {
+  if (!error && !setup) {
     if (stats.ambiguous) message = 'Multiple steps in progress. Current and next are ambiguous.'
     else if (stats.complete) message = 'Mission complete.'
     else if (!stats.count) message = 'No steps completed yet.'
-  } else if (error !== 'Reading status…') {
-    message += ' Correct the file or choose another.'
   }
   get('#message').textContent = [warning,message].filter(Boolean).join(' ')
   get('#message').hidden = !warning && !message
-  if (error) {
+  if (error || setup) {
     get('#project').textContent = get('#project').title = 'Avanti Clew'
     get('#percent').textContent = '—'
-    get('#now').textContent = error
+    get('#now').textContent = setup ? 'Choose a project to get started' : error
     get('.meter').replaceChildren()
     get('#alerts').replaceChildren()
     return
@@ -95,6 +135,10 @@ function render({data, stats, error, warning, sample}) {
   get('.stages').replaceChildren()
   for (const step of data.steps) get('.stages').append(stage(step))
   for (const key of ['last','current','next']) get('#' + key).textContent = stats[key]
+  stamp = data.lastUpdated
+  updateAge()
+  timer = setInterval(updateAge, 30000)
+  timer.unref?.()
   get('time').dateTime = data.lastUpdated
   get('time').textContent = new Date(data.lastUpdated).toLocaleString('en-US', {
     month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit', timeZoneName:'short'
@@ -106,3 +150,8 @@ window.clew?.subscribe(render)
 
 get('#close').onclick = () => window.clew.close()
 get('#choose').onclick = () => window.clew.choose()
+get('#help').onclick = () => help(get('#setup').hidden)
+get('#demo').onclick = () => window.clew.demo()
+get('#different').onclick = () => window.clew.choose()
+get('#template').onclick = () => starter('template',true)
+get('#agent').onclick = () => starter('agent',true)

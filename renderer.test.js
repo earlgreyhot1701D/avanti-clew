@@ -13,9 +13,30 @@ test('renderer recovers and distinguishes all progress states', t => {
   global.window = {clew:{subscribe(fn){ render = fn }}}
   t.after(() => { delete global.document; delete global.window })
   require('./renderer')
+  render({setup:true})
+  assert.equal(query('#setup').hidden,false)
+  assert.equal(query('#sample').hidden,true)
+  query('#help').onclick()
+  assert.equal(query('#setup').hidden,true)
+  query('#help').onclick()
+  assert.equal(query('#setup').hidden,false)
   const sample = {projectName:'Console',lastUpdated:'2026-12-12T14:30:00-08:00',
     steps:['blocked','failed_qa','blocked','in_progress'].map((state,i)=>({id:i+1,state,name:'Step '+i}))}
   render({sample:true,data:sample,stats:progress(sample.steps)})
+  const original = Date.now
+  try {
+    for (const [elapsed, label, stale] of [
+      [7200000,'Updated 2 hours ago',false],
+      [86400000,'Updated 1 day ago',false],
+      [86400001,'STALE · Updated 1 day ago',true],
+      [-60000,'Timestamp is 1 minute ahead',false]
+    ]) {
+      Date.now = () => Date.parse(sample.lastUpdated) + elapsed
+      render({sample:true,data:sample,stats:progress(sample.steps)})
+      assert.equal(query('#age').textContent,label)
+      assert.equal(query('#stale').hidden,!stale)
+    }
+  } finally { Date.now = original }
   assert.equal(query('#now').textContent,'NOW · Step 3')
   assert.equal(query('#percent').textContent,'0%')
   assert.deepEqual(query('#alerts').children.map(node=>node.textContent),['! 2 BLOCKED','× 1 QA FAILED'])

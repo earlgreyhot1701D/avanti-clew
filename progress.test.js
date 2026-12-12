@@ -34,3 +34,14 @@ test('no current starts at first unfinished and last done ignores IDs', () => {
   assert.equal(progress(steps).next, 'Release')
   assert.equal(progress(steps).last, 'Requirements')
 })
+test('actionable errors identify the field and step without changing allowed states', () => {
+  const copy = structuredClone(sample)
+  copy.steps[2].state = 'complete'
+  assert.throws(()=>validate(copy),/Step 3 has state "complete".*planned, in_progress, done, blocked, failed_qa/)
+  delete copy.steps[2].state
+  assert.throws(()=>validate(copy),/Step 3 is missing state/)
+  copy.steps[2] = {...sample.steps[2],evidence:'commit'}
+  assert.throws(()=>validate(copy),/Step 3.*extra field "evidence"/)
+  assert.throws(()=>validate({...sample,lastUpdated:'yesterday'}),/lastUpdated/)
+  assert.throws(()=>validate({...sample,projectName:''}),/projectName/)
+})

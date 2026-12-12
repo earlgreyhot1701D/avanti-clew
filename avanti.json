@@ -1,6 +1,6 @@
 {
   "projectName": "Avanti Clew",
-  "lastUpdated": "2026-12-12T15:39:45.5838379-08:00",
+  "lastUpdated": "2026-12-12T15:49:13.2772061-08:00",
   "steps": [
     {
       "id": 1,
@@ -45,6 +45,11 @@
     {
       "id": 9,
       "name": "Block 8 — Dragging and status clarity",
+      "state": "done"
+    },
+    {
+      "id": 10,
+      "name": "Block 9 — Choose project",
       "state": "done"
     }
   ]
