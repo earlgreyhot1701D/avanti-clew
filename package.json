@@ -1,1 +1,1 @@
-{"name":"avanti-clew","version":"0.1.0","private":true,"main":"main.js","scripts":{"start":"electron .","test":"node --test"}}
+{"name":"avanti-clew","version":"0.1.0","private":true,"main":"main.js","scripts":{"start":"node_modules/electron/dist/electron.exe --user-data-dir=.local-data .","test":"node --test"},"devDependencies":{"electron":"45.7.0"}}
