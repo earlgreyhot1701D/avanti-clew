@@ -32,3 +32,22 @@ test('observe atomic replacement in the same folder', {timeout:5000}, async t =>
     t.after(stop)
   })
 })
+test('missing, malformed and invalid files have different messages', async t => {
+  const files = [fixture(t),fixture(t),fixture(t)]
+  fs.writeFileSync(files[1],'{')
+  fs.writeFileSync(files[2],'{}')
+  const results = await Promise.all(files.map(read))
+  assert.match(results[0].error,/missing/)
+  assert.match(results[1].error,/Malformed/)
+  assert.match(results[2].error,/Invalid status/)
+})
+test('missing file recovers without reopening the window', {timeout:5000}, async t => {
+  const file = fixture(t)
+  await new Promise(resolve => {
+    const stop = observe(file, result => {
+      if (result.error) fs.copyFileSync('status.json',file)
+      else resolve()
+    })
+    t.after(stop)
+  })
+})

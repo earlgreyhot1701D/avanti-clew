@@ -19,10 +19,18 @@ function stage(step) {
 }
 
 // Only the main process supplies validated data and calculated progress.
-function render({data, stats, error}) {
+function render({data, stats, error, warning}) {
   get('#display').hidden = true
-  get('#message').textContent = error || ''
-  get('#message').hidden = !error
+  let message = error
+  if (!error) {
+    if (stats.ambiguous) message = 'Multiple steps in progress. Current and next are ambiguous.'
+    else if (stats.complete) message = 'Mission complete.'
+    else if (!stats.count) message = 'No steps completed yet.'
+  } else if (error !== 'Reading status…') {
+    message += ' Correct the file or choose another.'
+  }
+  get('#message').textContent = [warning,message].filter(Boolean).join(' ')
+  get('#message').hidden = !warning && !message
   if (error) return
   get('h1').textContent = data.projectName
   const percent = Number(stats.percent.toFixed(4))
@@ -41,3 +49,5 @@ window.clew?.subscribe(render)
 
 get('#close').onclick = () => window.clew.close()
 get('#choose').onclick = () => window.clew.choose()
+
+
