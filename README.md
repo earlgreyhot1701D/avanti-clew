@@ -1,4 +1,4 @@
-# Mission Tracker | Block 1
+# Avanti Clew | Block 1
 
 Windows first. Static visual checkpoint only. Open index.html locally in a browser. The mock HTML is a fixed rendering of status.json, not a live reader. No executable renderer code or Electron window integration yet. The displayed 37.5% is the expected result of counting three done steps out of eight; the calculation module arrives in Block 2.
 

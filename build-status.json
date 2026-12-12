@@ -1,0 +1,41 @@
+{
+  "projectName": "Avanti Clew",
+  "lastUpdated": "2026-12-12T15:15:04.0967554-08:00",
+  "steps": [
+    {
+      "id": 1,
+      "name": "Block 0 — Housekeeping",
+      "state": "done"
+    },
+    {
+      "id": 2,
+      "name": "Block 1 — Static mock",
+      "state": "in_progress"
+    },
+    {
+      "id": 3,
+      "name": "Block 2 — Validation and rendering",
+      "state": "planned"
+    },
+    {
+      "id": 4,
+      "name": "Block 3 — Desktop window",
+      "state": "planned"
+    },
+    {
+      "id": 5,
+      "name": "Block 4 — File selection and watching",
+      "state": "planned"
+    },
+    {
+      "id": 6,
+      "name": "Block 5 — Error recovery",
+      "state": "planned"
+    },
+    {
+      "id": 7,
+      "name": "Block 6 — Security and verification",
+      "state": "planned"
+    }
+  ]
+}
