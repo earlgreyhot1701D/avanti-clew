@@ -1,4 +1,4 @@
-<img src="assets/avanti-clew-icon.png" alt="Avanti Clew" width="96">
+<img src="https://raw.githubusercontent.com/earlgreyhot1701D/avanti-clew/main/assets/avanti-clew-icon.png" alt="Avanti Clew" width="96">
 
 # Avanti Clew
 
@@ -10,9 +10,9 @@ Avanti Clew is a small, always-on-top Windows app that shows your project’s pr
 >
 > Put any of these files in the project root. Avanti also accepts `docs/CHECKLIST.md` and `docs/TASKS.md`. A root `avanti.json` always wins.
 
-> Screenshot placeholder · compact bar
->
-> Screenshot placeholder · expanded view
+![Avanti Clew tracking a project. A small bar shows the project name, 44.9 percent and the next unchecked item. A click opens the full view with a ring gauge, the next three items and eight phases with counts. Two checkboxes get ticked and the percent climbs to 49. A second click collapses it back to the small bar.](https://raw.githubusercontent.com/earlgreyhot1701D/avanti-clew/main/assets/article/avanti-clew-demo.gif)
+
+*The small bar, then the expanded view. Rendered from the app's own interface files with a real project checklist, not a screen recording.*
 
 ### No checklist yet?
 
