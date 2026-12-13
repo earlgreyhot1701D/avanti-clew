@@ -2,9 +2,9 @@
 
 Avanti Clew is a small, always-on-top Windows app that shows progress reported by your project.
 
-> Screenshot placeholder — compact bar
+> Screenshot placeholder · compact bar
 >
-> Screenshot placeholder — expanded view
+> Screenshot placeholder · expanded view
 
 ## Run it
 
@@ -19,18 +19,29 @@ npm start
 
 ## Use Avanti Clew with your own project
 
-1. Add an avanti.json file to your project folder.
-2. Click Choose project and pick that folder.
-3. Your agent keeps the file updated. The bar moves on its own.
+1. Click Choose project.
+2. Pick your project folder.
+3. Avanti reads avanti.json if it exists. Otherwise it watches your Markdown checklist.
 
-From the Avanti Clew checkout, replace the example path with your project folder. Run the first command only if you need a starter file.
+No setup is needed for an existing checklist. Avanti uses the first file present in this order, without scanning other folders.
+
+1. `avanti.json`
+2. `docs/CHECKLIST.md`
+3. `CHECKLIST.md`
+4. `docs/TASKS.md`
+5. `TASKS.md`
+6. `TODO.md`
+
+An invalid higher-priority file shows an error. Correct it to resume tracking. In checklist mode, **check** reports the selected path, checked items per phase, total and percent.
+
+From the Avanti Clew checkout, substitute your project folder below. Skip **init** if you already have a checklist or JSON file.
 
 ```powershell
 npm run init -- "C:\projects\my project"
 npm run check -- "C:\projects\my project"
 ```
 
-**init** creates three planned placeholders and refuses to overwrite an existing file. **check** reads the file, counts each state and flags multiple active steps, future timestamps and updates older than 24 hours. Leftover placeholders produce a warning.
+**init** creates three planned placeholders and refuses to overwrite an existing file. For JSON, **check** counts each state and flags multiple active steps, future timestamps and updates older than 24 hours. Leftover placeholders produce a warning.
 
 Right-click anywhere for refresh, project selection, demo, help, hide or quit. The × collapses the console. Click the tray icon to restore it or right-click the icon to quit.
 
@@ -38,7 +49,9 @@ Click the bar to expand it. Use **?** for setup help or **View demo** to try sam
 
 ## How it works
 
-Avanti Clew watches one `avanti.json` file, counts the steps marked `done`, and redraws when the file changes.
+Avanti redraws when the file changes. For JSON it counts steps marked `done`. For Markdown it divides checked items (`- [x]` or `- [X]`) by all checkboxes, including unchecked `- [ ]` and nested items. Each `## ` heading with items gets one segment. Checkboxes before the first heading or without headings use the filename. Plain bullets and fenced code are ignored.
+
+Checklists up to 1 MB are supported. The next three unchecked items follow file order. File modification time supplies the age, with **STALE** after 24 hours.
 
 ## The avanti.json format
 
@@ -79,9 +92,11 @@ Use only these fields. Save [the example](avanti.example.json) as `avanti.json` 
 
 ## Keeping it updated
 
-Paste [AGENT-INSTRUCTIONS.md](AGENT-INSTRUCTIONS.md) into your coding agent’s rules file.
+For JSON projects, paste [AGENT-INSTRUCTIONS.md](AGENT-INSTRUCTIONS.md) into your coding agent’s rules file.
 
 ## What Avanti Clew does not do
+
+Checklist mode only knows done and not done. Use `avanti.json` for in progress, blocked and failed QA.
 
 The check confirms that the file is valid and fresh. It cannot confirm that the work is truly done. Only the separate init command creates a starter file.
 

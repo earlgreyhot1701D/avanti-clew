@@ -18,26 +18,61 @@ function stage(step) {
   return item
 }
 
-function draw(data, stats, percent) {
+function phaseRow(phase,index) {
+  const row = document.createElement('li')
+  row.className = 'phase ' + phase.style
+  row.title = phase.title
+  for (const [tag,text] of [['b',String(index+1).padStart(2,'0')],['span',phase.name],['small','· ' + phase.label]]) {
+    const node = document.createElement(tag)
+    node.textContent = text
+    row.append(node)
+  }
+  return row
+}
+
+function checklistView(stats) {
+  const list = get('#next-items')
+  list.replaceChildren()
+  get('#upcoming').hidden = !stats.next.length
+  for (const name of stats.next) {
+    const node = document.createElement('li')
+    node.textContent = node.title = name
+    list.append(node)
+  }
+  return stats.phases.map(phase => {
+    const fraction = phase.checked / phase.total
+    const label = phase.checked + '/' + phase.total
+    return {...phase, fraction, label, title:phase.name + ' · ' + label,
+      style:fraction === 1 ? 'done' : fraction ? 'partial' : 'planned'}
+  })
+}
+
+function draw(data, stats, percent, segments) {
   const meter = get('.meter')
   const alerts = get('#alerts')
   meter.replaceChildren()
   alerts.replaceChildren()
-  const arc = 240 / data.steps.length
+  const arc = 240 / segments.length
   const stops = []
   const issues = {blocked:0,failed:0}
   const tips = []
-  for (const [index, step] of data.steps.entries()) {
-    const [style,label] = styles[step.state]
+  for (const [index, step] of segments.entries()) {
+    const [style,label] = data.checklist ? [step.style,step.label] : styles[step.state]
     const segment = document.createElement('i')
     segment.className = style
-    segment.title = 'Step ' + step.id + ' · ' + step.name + ' · ' + label
+    segment.title = data.checklist ? step.title : 'Step ' + step.id + ' · ' + step.name + ' · ' + label
     tips.push(segment.title)
     meter.append(segment)
     const shade = {done:'mint',active:'ice',planned:'steel',blocked:'amber',failed:'coral'}[style]
     const end = (index + 1) * arc
-    stops.push('var(--' + shade + ') ' + index * arc + 'deg ' + (end - Math.min(2,arc/8)) + 'deg',
-      'transparent 0 ' + end + 'deg')
+    const start = index * arc
+    const edge = end - Math.min(2,arc/8)
+    if (style === 'partial') {
+      const split = start + (edge-start)*step.fraction
+      segment.style.background = 'linear-gradient(90deg,var(--mint) ' + step.fraction*100 + '%,var(--steel) 0)'
+      stops.push('var(--mint) ' + start + 'deg ' + split + 'deg','var(--steel) 0 ' + edge + 'deg')
+    } else stops.push('var(--' + shade + ') ' + start + 'deg ' + edge + 'deg')
+    stops.push('transparent 0 ' + end + 'deg')
     if (style === 'blocked' || style === 'failed') issues[style]++
   }
   for (const [style,count] of Object.entries(issues)) {
@@ -59,7 +94,8 @@ function draw(data, stats, percent) {
   }
   get('#ring').style.background = 'conic-gradient(from 240deg,' + stops.join(',') + ',transparent 360deg)'
   get('#project').textContent = get('#project').title = data.projectName
-  get('#now').textContent = stats.complete ? '✓ COMPLETE' : 'NOW · ' + stats.current
+  get('#now').textContent = get('#now').title = stats.complete ? '✓ COMPLETE' :
+    data.checklist ? 'NEXT · ' + stats.next[0] : 'NOW · ' + stats.current
   get('#percent').textContent = percent + '%'
   get('#percent').style.fontSize = String(percent).length > 4 ? '20px' : '28px'
   get('strong').style.fontSize = String(percent).length > 5 ? '29px' : '48px'
@@ -67,13 +103,16 @@ function draw(data, stats, percent) {
 let project, timer, revision = 0
 function updateAge(now = Date.now()) {
   if (!project) return
-  const {data,folder} = project
+  const {data,folder,stats} = project
   const {age,stale,issues} = tracking(data,now)
   if (folder) {
-    const total = data.steps.length
+    const total = data.checklist ? stats.total : data.steps.length
+    const summary = data.checklist ? total + (total === 1 ? ' item in ' : ' items in ') +
+      stats.phases.length + (stats.phases.length === 1 ? ' phase' : ' phases') :
+      total + (total === 1 ? ' step' : ' steps')
     get('#folder').className = issues.length ? 'issue' : ''
     get('#folder').textContent = [issues.join(' · ') || 'TRACKING OK',folder,
-      total + (total === 1 ? ' step' : ' steps'),age.charAt(0).toLowerCase()+age.slice(1)].join(' · ')
+      summary,age.charAt(0).toLowerCase()+age.slice(1)].join(' · ')
   }
   get('#age').textContent = (stale ? 'STALE · ' : '') + age
   get('#stale').hidden = !stale
@@ -101,6 +140,11 @@ function render({data, stats, error, warning, sample, setup, folder, missing}) {
   clearInterval(timer)
   project = null
   get('#stale').hidden = true
+  const checklist = data?.checklist
+  get('#mode').hidden = !checklist
+  get('#mode').textContent = checklist ? 'CHECKLIST MODE · ' + checklist : ''
+  get('dl').hidden = !!checklist
+  get('#upcoming').hidden = true
   get('#folder').hidden = !folder
   get('#folder').className = error ? 'issue' : ''
   get('#folder').textContent = folder ? [folder,error].filter(Boolean).join(' · ') : ''
@@ -114,33 +158,36 @@ function render({data, stats, error, warning, sample, setup, folder, missing}) {
   if (!error && !setup) {
     if (stats.ambiguous) message = 'Multiple steps in progress. Current and next are ambiguous.'
     else if (stats.complete) message = 'Mission complete.'
-    else if (!stats.count) message = 'No steps completed yet.'
+    else if (!stats.count) message = checklist ? 'No items checked yet.' : 'No steps completed yet.'
   }
   get('#message').textContent = [warning,message].filter(Boolean).join(' ')
   get('#message').hidden = !warning && !message
   if (error || setup) {
     get('#project').textContent = get('#project').title = 'Avanti Clew'
-    get('#percent').textContent = '—'
-    get('#now').textContent = setup ? 'Choose a project to get started' : error
+    get('#percent').textContent = '...'
+    get('#now').textContent = get('#now').title = setup ? 'Choose a project to get started' : error
     get('.meter').replaceChildren()
     get('#alerts').replaceChildren()
     return
   }
   get('h1').textContent = data.projectName
+  const segments = checklist ? checklistView(stats) : data.steps
   const percent = Number(stats.percent.toFixed(4))
   get('strong').textContent = percent + '%'
-  get('.metric span').textContent = stats.count + ' OF ' + data.steps.length + ' COMPLETE'
+  get('.metric span').textContent = stats.count + ' OF ' + (checklist ? stats.total + ' ITEMS' : data.steps.length + ' COMPLETE')
   get('.gauge').setAttribute('aria-valuenow', String(percent))
-  draw(data, stats, percent)
+  get('.gauge').setAttribute('aria-label', checklist ? 'Items checked' : 'Steps completed')
+  draw(data, stats, percent, segments)
   get('.stages').replaceChildren()
-  for (const step of data.steps) get('.stages').append(stage(step))
-  for (const key of ['last','current','next']) get('#' + key).textContent = stats[key]
-  project = {data,folder}
+  for (const [i,step] of segments.entries()) get('.stages').append(checklist ? phaseRow(step,i) : stage(step))
+  if (!checklist) for (const key of ['last','current','next']) get('#' + key).textContent = stats[key]
+  project = {data,folder,stats}
   updateAge()
   timer = setInterval(updateAge, 30000)
   timer.unref?.()
-  get('time').dateTime = data.lastUpdated
-  get('time').textContent = new Date(data.lastUpdated).toLocaleString('en-US', {
+  const timestamp = checklist ? data.modified : data.lastUpdated
+  get('time').dateTime = timestamp
+  get('time').textContent = new Date(timestamp).toLocaleString('en-US', {
     month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit', timeZoneName:'short'
   })
   get('#display').hidden = false

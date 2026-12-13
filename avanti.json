@@ -1,60 +1,65 @@
 {
   "projectName": "Avanti Clew",
-  "lastUpdated": "2026-12-12T15:55:31.9310943-08:00",
+  "lastUpdated": "2026-12-12T21:02:39.3175368-08:00",
   "steps": [
     {
       "id": 1,
-      "name": "Block 0 — Housekeeping",
+      "name": "Block 0 · Housekeeping",
       "state": "done"
     },
     {
       "id": 2,
-      "name": "Block 1 — Static mock",
+      "name": "Block 1 · Static mock",
       "state": "done"
     },
     {
       "id": 3,
-      "name": "Block 2 — Validation and rendering",
+      "name": "Block 2 · Validation and rendering",
       "state": "done"
     },
     {
       "id": 4,
-      "name": "Block 3 — Desktop window",
+      "name": "Block 3 · Desktop window",
       "state": "done"
     },
     {
       "id": 5,
-      "name": "Block 4 — File selection and watching",
+      "name": "Block 4 · File selection and watching",
       "state": "done"
     },
     {
       "id": 6,
-      "name": "Block 5 — Error recovery",
+      "name": "Block 5 · Error recovery",
       "state": "done"
     },
     {
       "id": 7,
-      "name": "Block 6 — Security and verification",
+      "name": "Block 6 · Security and verification",
       "state": "done"
     },
     {
       "state": "done",
       "id": 8,
-      "name": "Block 7 — Compact bar and expanded console"
+      "name": "Block 7 · Compact bar and expanded console"
     },
     {
       "id": 9,
-      "name": "Block 8 — Dragging and status clarity",
+      "name": "Block 8 · Dragging and status clarity",
       "state": "done"
     },
     {
       "id": 10,
-      "name": "Block 9 — Choose project",
+      "name": "Block 9 · Choose project",
       "state": "done"
     },
     {
       "id": 11,
-      "name": "Block 10 — Controls and tracking checks",
+      "name": "Block 10 · Controls and tracking checks",
+      "state": "done"
+    },
+    {
+      "id": 12,
+      "name": "Block 11 · Checklist mode",
       "state": "done"
     }
   ]

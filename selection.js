@@ -2,7 +2,6 @@ const path = require('node:path')
 const {observe} = require('./status-reader')
 
 // Future: recent projects and switching. Only one root file is watched today.
-// Future: subfolder discovery would require explicit opt-in.
 module.exports = function selection({win, dialog, settings, remember, setup, notify}) {
   let refreshing = false, stop, busy = false, folder, sample = false
   function send(result) {
@@ -31,7 +30,7 @@ module.exports = function selection({win, dialog, settings, remember, setup, not
       remember()
     }
     send({error:'Reading status…'})
-    stop = observe(root ? path.join(root,'avanti.json') : path.join(__dirname,'status.json'), send)
+    stop = observe(root || path.join(__dirname,'status.json'), send, !!root)
   }
   win.on('closed', () => stop?.())
   return {

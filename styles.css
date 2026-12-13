@@ -94,3 +94,12 @@ nav{position:sticky;top:0;z-index:2;background:var(--ink)}
 header{position:relative}
 #notice{position:absolute;inset:5px 8px auto 30px;background:var(--ink);color:var(--mint);padding:3px 6px;font-weight:700;pointer-events:none}
 #folder.issue{color:var(--amber)}
+dl[hidden]{display:none}
+#mode,#upcoming h2{font:700 11px "Segoe UI",sans-serif;letter-spacing:.4px;color:var(--ice);margin:3px 0 5px}
+#upcoming h2{text-transform:uppercase}
+#upcoming{background:#1a3047;padding:6px 9px;border-radius:7px;margin-bottom:10px}
+#next-items{padding:0;margin:0}
+#next-items li,.phase span{display:block;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#next-items li{font-size:13px;min-height:0}
+.phase.partial{--tone:var(--ice)}
+.phase small{flex:none;font-variant-numeric:tabular-nums}

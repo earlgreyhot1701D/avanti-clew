@@ -9,7 +9,7 @@
   <div class="grip" title="Drag to move"></div>
   <button id="bar" aria-expanded="false" aria-controls="panel">
     <span id="identity"><span id="project">Avanti Clew</span><span id="sample" hidden>SAMPLE DATA</span></span><span id="alerts"></span>
-    <span id="stale" hidden>STALE</span><span id="percent">—</span><span id="now">Waiting for status…</span>
+    <span id="stale" hidden>STALE</span><span id="percent">...</span><span id="now">Waiting for status…</span>
     <span class="meter" aria-hidden="true"></span>
   </button>
   <span id="notice" role="status" hidden></span>
@@ -17,18 +17,20 @@
 <main id="panel">
   <article>
     <nav><span>AVANTI CLEW</span><button id="help" aria-label="Help" aria-expanded="false" aria-controls="setup">?</button><button id="choose">Choose project</button><button id="close" aria-label="Collapse" title="Collapse">×</button></nav>
+    <div id="mode" hidden></div>
     <div id="folder" hidden></div>
     <section id="setup" hidden>
       <h2>Connect a project</h2>
       <ol>
-        <li>Add an avanti.json file to your project folder.</li>
-        <li>Click Choose project and pick that folder.</li>
-        <li>Your agent keeps the file updated. The bar moves on its own.</li>
+        <li>Click Choose project.</li>
+        <li>Pick your project folder.</li>
+        <li>Avanti reads avanti.json if it exists. Otherwise it watches your Markdown checklist.</li>
       </ol>
       <button id="demo">View demo</button>
     </section>
     <p id="message" role="status">Waiting for status…</p>
     <section id="missing" hidden>
+      <p>No checklist found either. Avanti looks for docs/CHECKLIST.md, CHECKLIST.md, docs/TASKS.md, TASKS.md and TODO.md.</p>
       <p>Save this starter as <b>avanti.json</b> in the project folder.</p>
       <div>Starter template <button id="template">Copy</button></div>
       <pre id="example"></pre>
@@ -42,6 +44,7 @@
         <div id="ring"></div><strong></strong><div class="metric"><span></span></div>
       </div>
       <dl><div><dt>Last done</dt><dd id="last"></dd></div><div><dt>Current</dt><dd id="current"></dd></div><div><dt>Next</dt><dd id="next"></dd></div></dl>
+      <section id="upcoming" hidden><h2>Next items</h2><ol id="next-items"></ol></section>
       <ol class="stages" aria-label="Flight path"></ol>
       <footer><span id="age"></span> <time></time></footer>
     </section>

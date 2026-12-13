@@ -20,17 +20,24 @@ function init(root,file) {
   console.log('Next, paste AGENT-INSTRUCTIONS.md into your agent’s rules so it replaces the placeholders with the real plan.')
 }
 
-function check(file) {
-  let raw
-  try { raw = fs.readFileSync(file,'utf8') }
-  catch (error) {
-    throw Error(error.code === 'ENOENT' ? 'No avanti.json found in ' + path.dirname(file) : 'Cannot read ' + file)
+async function check(root) {
+  const {data,stats,error,missing} = await require('./status-reader').readProject(root)
+  if (missing) throw Error(error + ' No supported checklist found.')
+  if (error) throw Error(error)
+  if (data.checklist) {
+    console.log('PASS  Found ' + data.checklist)
+    for (const phase of stats.phases) {
+      const label = phase.name.replace(/[\x00-\x1f\x7f-\x9f]/g,' ')
+      console.log('  ' + label + ' · ' + phase.checked + '/' + phase.total)
+    }
+    console.log('PASS  ' + stats.count + ' of ' + stats.total + ' items · ' +
+      stats.percent + '% · ' + stats.phases.length + ' phases')
+    const {issues,age} = tracking(data)
+    console.log((issues.length ? 'FAIL  ' + issues.join(', ') + ' · ' : 'PASS  ') + age)
+    if (issues.length) process.exitCode = 1
+    return
   }
   console.log('PASS  avanti.json found')
-  let data
-  try { data = JSON.parse(raw.replace(/^\uFEFF/,'')) }
-  catch { throw Error('Invalid format. Malformed JSON.') }
-  try { validate(data) } catch (error) { throw Error('Invalid format. ' + error.message) }
   console.log('PASS  Format valid')
   const {counts,placeholders,age,stale,future} = tracking(data)
   console.log('PASS  ' + data.steps.length + ' steps · ' +
@@ -43,7 +50,7 @@ function check(file) {
   if (multiple || future || stale) process.exitCode = 1
 }
 
-try {
+async function main() {
   const [command,arg,...extra] = process.argv.slice(2)
   if (!['init','check'].includes(command) || !arg || extra.length) {
     throw Error('Use npm run init or npm run check followed by -- and one project folder path.')
@@ -52,8 +59,9 @@ try {
   if (/^[\\/]{2}/.test(root)) throw Error('Choose a local folder.')
   const file = path.join(root,'avanti.json')
   if (command === 'init') init(root,file)
-  else check(file)
-} catch (error) {
+  else await check(root)
+}
+main().catch(error => {
   console.error('FAIL  ' + error.message)
   process.exitCode = 1
-}
+})
