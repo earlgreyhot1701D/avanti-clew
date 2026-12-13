@@ -12,6 +12,10 @@ module.exports = function controls({app,Menu,Tray,dialog},win,actions) {
     win.show()
     win.focus()
   }
+  const about = {label:'About Avanti Clew',click:()=>{
+    show()
+    require('./about')(dialog,win,actions.icon).catch(error=>dialog.showErrorBox('Avanti Clew',error.message))
+  }}
   const refresh = {label:'Refresh now', click:actions.refresh}
   function run(operation) {
     try { operation() }
@@ -40,7 +44,7 @@ module.exports = function controls({app,Menu,Tray,dialog},win,actions) {
     const visible = win.isVisible()
     tray.setContextMenu(Menu.buildFromTemplate([
       {label:visible ? 'Hide' : 'Show',click:visible ? hide : show},
-      refresh, options(), {label:'Quit',click:quit}
+      refresh, options(), about, {label:'Quit',click:quit}
     ]))
   }
   function context() {
@@ -50,6 +54,7 @@ module.exports = function controls({app,Menu,Tray,dialog},win,actions) {
       {label:'View demo',click:actions.demo},
       {label:'Help',click:actions.help},
       options(),
+      about,
       {type:'separator'},
       {label:'Hide',click:hide},
       {label:'Quit Avanti Clew',click:quit}

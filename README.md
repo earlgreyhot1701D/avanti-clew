@@ -45,11 +45,32 @@ Install Node.js and Git on Windows. Open PowerShell and run these commands.
 ```powershell
 git clone https://github.com/earlgreyhot1701D/avanti-clew.git
 cd avanti-clew
-npm install
+npm ci
 npm start
 ```
 
-Tested with Node.js 24.11.1 and Electron 45.7.0. The install command downloads Electron.
+Tested with Node.js 24.11.1 and Electron 45.7.0. The install command uses the locked dependencies and downloads Electron.
+
+## Update Avanti Clew
+
+Check your version under **About Avanti Clew** in the tray or right-click menu. Read the [release notes](CHANGELOG.md).
+
+1. Choose **Quit Avanti Clew**. The × button only collapses the bar.
+2. Open the **Avanti Clew** folder in File Explorer, separate from the project you track.
+3. Double-click **Update Avanti Clew.cmd**. Keep the window open while it checks GitHub and runs the tests.
+4. After Avanti reopens, check **About Avanti Clew** for the new version.
+
+The standalone updater needs Git, Node.js and internet access. It uses the latest stable GitHub release. It stops on local changes, a different branch or a history conflict. It installs dependencies only when needed. If a test fails after the files change, the app stays closed. Read the error, fix the problem and retry. The tracker never checks for updates in the background.
+
+**No updater yet?** Quit the app. In PowerShell, open your original Avanti Clew Git clone. Check that you are on a clean `main` branch with `git status`. Then run this once.
+
+```powershell
+git pull --ff-only
+npm ci
+npm start
+```
+
+For a ZIP download, follow **Run it** in a new folder to get a Git clone. Keep your original folder until the new copy works. Your preferences stay in Windows AppData.
 
 ## Use it with your project
 
@@ -92,7 +113,7 @@ This creates three planned steps. Replace them with your own. The command never 
 Right-click the bar or tray icon and open **Launch options**. Turn on **Start with Windows** to launch when you sign in. You can also add a **Desktop shortcut** or **Start menu shortcut**. All three are off by default. Launching again brings the existing window forward.
 
 - **Remove shortcuts:** Uncheck one option or choose **Remove launch shortcuts**.
-- **Move Avanti Clew:** Quit first. Run `npm start` once in the new folder to repair shortcuts. Run `npm install` first if dependencies are missing.
+- **Move Avanti Clew:** Quit first. Run `npm start` once in the new folder to repair shortcuts. Run `npm ci` first if dependencies are missing.
 - **Delete Avanti Clew:** Remove the shortcuts and quit before deleting the folder. If you already deleted it, remove only Avanti Clew shortcuts from your Desktop, `shell:programs` and `shell:startup`. Open the last two locations with **Win+R**.
 - **Reset preferences:** After quitting, remove `%APPDATA%\Avanti Clew\preferences.json`.
 

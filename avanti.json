@@ -1,6 +1,6 @@
 {
   "projectName": "Avanti Clew",
-  "lastUpdated": "2026-12-12T21:53:05.2823735-08:00",
+  "lastUpdated": "2026-12-13T11:03:35.9659546-08:00",
   "steps": [
     {
       "id": 1,
@@ -70,6 +70,11 @@
     {
       "id": 14,
       "name": "Block 13 · README clarity",
+      "state": "done"
+    },
+    {
+      "id": 15,
+      "name": "Block 14 · Release version, About and updater",
       "state": "done"
     }
   ]
