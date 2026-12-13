@@ -63,7 +63,7 @@ test('renderer recovers and distinguishes all progress states', t => {
   assert.equal(query('#mode').textContent,'CHECKLIST MODE · docs/TASKS.md')
   assert.equal(query('#folder').textContent,'TRACKING OK · Local · 5 items in 2 phases · file changed just now')
   assert.equal(query('.metric span').textContent,'2 OF 5 ITEMS')
-  assert.equal(query('#now').textContent,'NEXT · B')
+  assert.equal(query('#now').textContent,'FIRST OPEN · B')
   assert.equal(query('dl').hidden,true)
   assert.equal(query('#message').hidden,true)
   assert.equal(query('#alerts').children.length,0)

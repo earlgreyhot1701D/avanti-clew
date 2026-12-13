@@ -44,7 +44,11 @@
         <div id="ring"></div><strong></strong><div class="metric"><span></span></div>
       </div>
       <dl><div><dt>Last done</dt><dd id="last"></dd></div><div><dt>Current</dt><dd id="current"></dd></div><div><dt>Next</dt><dd id="next"></dd></div></dl>
-      <section id="upcoming" hidden><h2>Next items</h2><ol id="next-items"></ol></section>
+      <section id="upcoming" hidden>
+        <div id="observed" hidden><h2 id="done-label"></h2><p id="done-item"></p></div>
+        <h2 id="next-label"></h2><ol id="next-items"></ol>
+        <details id="earlier" hidden><summary id="earlier-label"></summary><ol id="earlier-items"></ol></details>
+      </section>
       <ol class="stages" aria-label="Flight path"></ol>
       <footer><span id="age"></span> <time></time></footer>
     </section>

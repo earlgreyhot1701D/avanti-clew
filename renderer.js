@@ -30,10 +30,30 @@ function phaseRow(phase,index) {
   return row
 }
 
+let observedTimer
 function checklistView(stats) {
+  const earlier = stats.earlier || []
+  get('#observed').hidden = !stats.observed
+  get('#done-item').textContent = get('#done-item').title = stats.observed || ''
+  const remaining = (stats.recent?.until || 0) - Date.now()
+  get('#done-label').textContent = remaining > 0 ?
+    (stats.recent.count > 1 ? 'Just done · ' + stats.recent.count + ' checked together' : 'Just done') : 'Last observed'
+  if (remaining > 0) {
+    observedTimer = setTimeout(()=>{get('#done-label').textContent='Last observed'},remaining)
+    observedTimer.unref?.()
+  }
+  get('#next-label').textContent = !stats.next.length ? '' : stats.observed ? 'Next items' : 'First open'
+  get('#earlier').hidden = !earlier.length
+  get('#earlier-label').textContent = earlier.length + ' earlier open'
+  get('#earlier-items').replaceChildren()
+  for (const name of earlier) {
+    const item = document.createElement('li')
+    item.title = item.textContent = name
+    get('#earlier-items').append(item)
+  }
   const list = get('#next-items')
   list.replaceChildren()
-  get('#upcoming').hidden = !stats.next.length
+  get('#upcoming').hidden = !stats.next.length && !stats.observed
   for (const name of stats.next) {
     const node = document.createElement('li')
     node.textContent = node.title = name
@@ -82,6 +102,13 @@ function draw(data, stats, percent, segments) {
     badge.textContent = style === 'blocked' ? '! ' + count + ' BLOCKED' : '× ' + count + ' QA FAILED'
     alerts.append(badge)
   }
+  if (stats.earlier?.length) {
+    const badge = document.createElement('b')
+    badge.className = 'earlier'
+    badge.textContent = '↶ ' + stats.earlier.length + ' EARLIER OPEN'
+    badge.title = stats.earlier.slice(0,3).join('\n')
+    alerts.append(badge)
+  }
   // Match the CSS arc, which begins 240 degrees clockwise from twelve o'clock.
   get('.gauge').onpointermove = event => {
     const ring = get('#ring').getBoundingClientRect()
@@ -95,7 +122,7 @@ function draw(data, stats, percent, segments) {
   get('#ring').style.background = 'conic-gradient(from 240deg,' + stops.join(',') + ',transparent 360deg)'
   get('#project').textContent = get('#project').title = data.projectName
   get('#now').textContent = get('#now').title = stats.complete ? '✓ COMPLETE' :
-    data.checklist ? 'NEXT · ' + stats.next[0] : 'NOW · ' + stats.current
+    data.checklist ? (stats.observed ? 'NEXT · ' : 'FIRST OPEN · ') + stats.next[0] : 'NOW · ' + stats.current
   get('#percent').textContent = percent + '%'
   get('#percent').style.fontSize = String(percent).length > 4 ? '20px' : '28px'
   get('strong').style.fontSize = String(percent).length > 5 ? '29px' : '48px'
@@ -138,6 +165,7 @@ async function starter(kind,copy) {
 function render({data, stats, error, warning, sample, setup, folder, missing}) {
   revision++
   clearInterval(timer)
+  clearTimeout(observedTimer)
   project = null
   get('#stale').hidden = true
   const checklist = data?.checklist

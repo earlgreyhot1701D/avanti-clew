@@ -103,3 +103,8 @@ dl[hidden]{display:none}
 #next-items li{font-size:13px;min-height:0}
 .phase.partial{--tone:var(--ice)}
 .phase small{flex:none;font-variant-numeric:tabular-nums}
+#alerts .earlier{--tone:#b6cede}
+#done-item,#earlier-items li{display:block;margin:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:13px;min-height:0}
+#done-item{color:var(--mint);margin-bottom:7px}
+#earlier summary{cursor:pointer;font-size:12px;color:#cce4f7;font-weight:700;margin-top:6px}
+#earlier-items{padding:0;margin:4px 0}

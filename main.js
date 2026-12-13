@@ -119,7 +119,7 @@ function openWindow() {
   })
   function remember() {
     const {x,y} = expanded ? anchor : win.getBounds()
-    if (!state.save(prefs, {x,y}, settings.folder)) dialog.showErrorBox('Avanti Clew','Could not save preferences.')
+    if (!state.save(prefs, {x,y}, settings.folder, settings.history)) dialog.showErrorBox('Avanti Clew','Could not save preferences.')
   }
   const selection = require('./selection')({win,dialog,settings,remember,setup:()=>resize(true),notify:message=>notify(message)})
   ipcMain.on('demo', event => { if (trusted(event)) selection.demo() })

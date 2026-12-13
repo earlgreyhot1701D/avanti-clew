@@ -1,6 +1,6 @@
 {
   "projectName": "Avanti Clew",
-  "lastUpdated": "2026-12-13T11:03:35.9659546-08:00",
+  "lastUpdated": "2026-12-13T11:09:57.4981606-08:00",
   "steps": [
     {
       "id": 1,
@@ -75,6 +75,16 @@
     {
       "id": 15,
       "name": "Block 14 · Release version, About and updater",
+      "state": "done"
+    },
+    {
+      "id": 16,
+      "name": "Block 15 · Smarter checklist progress",
+      "state": "done"
+    },
+    {
+      "id": 17,
+      "name": "Block 16 · First feature release and upgrade QA",
       "state": "done"
     }
   ]

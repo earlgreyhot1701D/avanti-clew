@@ -2,6 +2,8 @@
 
 # Avanti Clew
 
+**Version 1.1.0** · [What changed](CHANGELOG.md) · [How to update](#update-avanti-clew)
+
 Avanti Clew is a small, always-on-top Windows app that shows your project’s progress.
 
 > **What your project needs**
@@ -12,7 +14,7 @@ Avanti Clew is a small, always-on-top Windows app that shows your project’s pr
 
 ![Avanti Clew tracking a project. A small bar shows the project name, 44.9 percent and the next unchecked item. A click opens the full view with a ring gauge, the next three items and eight phases with counts. Two checkboxes get ticked and the percent climbs to 49. A second click collapses it back to the small bar.](https://raw.githubusercontent.com/earlgreyhot1701D/avanti-clew/main/assets/article/avanti-clew-demo.gif)
 
-*The small bar, then the expanded view. Rendered from the app's own interface files with a real project checklist, not a screen recording.*
+*Earlier version showing the small bar, then the expanded view. Rendered from the app's own interface files with a real project checklist, not a screen recording.*
 
 ### No checklist yet?
 
@@ -28,12 +30,12 @@ It takes about 30 seconds. Create `CHECKLIST.md` in your project root. Paste thi
 - [ ] Tests
 ```
 
-Avanti shows **2 of 4 items, 50%, two phases, NEXT · First feature**.
+Avanti shows **2 of 4 items, 50%, two phases, FIRST OPEN · First feature**.
 
 | Feature | Markdown checklist | `avanti.json` |
 | --- | --- | --- |
 | Setup needed | None if you already have a supported checklist | Add one JSON file in the project root |
-| Shows NEXT | Yes, the first unchecked item | Yes, in the expanded view |
+| Shows NEXT | Yes, after an observed completion | Yes, in the expanded view |
 | Shows NOW | No | Yes, when one step is in progress |
 | Blocked and failed QA | No | Yes, with labels and counts |
 | Who updates it | You or your agent check off items | You or your agent update states and time |
@@ -132,7 +134,18 @@ Avanti watches the first file it finds in this order. It checks only these paths
 
 **Checklist mode** counts checked items (`- [x]` or `- [X]`) and divides by all items, including `- [ ]`. Nested items count too. Each `##` heading with checkboxes gets one segment. Items before the first heading use the filename as their phase. Plain bullets and fenced code are ignored.
 
-The expanded view shows the next three unchecked items in file order. Checklists can be up to 1 MB.
+### Why the next item changes
+
+- **FIRST OPEN** shows the first unchecked line when Avanti has no history.
+- **JUST DONE** shows an item Avanti saw you check off. After a minute, or on restart, it reads **LAST OBSERVED**.
+- **NEXT** starts after that item and wraps around at the end. The expanded view shows up to three suggestions.
+- **EARLIER OPEN** counts skipped items. Expand this list to review them.
+
+If you check several items in one save, Avanti uses the last one in file order. It cannot tell the order you clicked them in. It remembers a fingerprint of your place in preferences for each checklist on this PC. If the remembered item disappears or is unchecked, Avanti falls back to **FIRST OPEN**.
+
+**Try it:** Leave an early item open. Check a later item with another unchecked item below it. Save. The bar should point to the item below and count the earlier one.
+
+ Checklists can be up to 1 MB.
 
 **JSON mode** divides steps marked `done` by all steps. **STALE** appears after 24 hours. Avanti uses the checklist’s last change time or the JSON file’s `lastUpdated` value.
 

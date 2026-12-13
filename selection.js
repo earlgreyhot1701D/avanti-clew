@@ -3,9 +3,16 @@ const {observe} = require('./status-reader')
 
 // Future: recent projects and switching. Only one root file is watched today.
 module.exports = function selection({win, dialog, settings, remember, setup, notify}) {
+  const cursor = require('./checklist-cursor')
+  let observeProgress
   let refreshing = false, stop, busy = false, folder, sample = false
   function send(result) {
     if (win.isDestroyed()) return
+    if (result.data?.checklist) {
+      const stats = result.stats
+      Object.assign(stats,observeProgress(settings.folder,result.data.checklist,stats))
+      delete stats.items
+    } else if (result.data) observeProgress = cursor(settings,remember)
     if (result.missing && folder) result.error = 'No avanti.json found in ' + folder + '.'
     if (refreshing) {
       refreshing = false
@@ -14,6 +21,7 @@ module.exports = function selection({win, dialog, settings, remember, setup, not
     win.webContents.send('status', {...result, folder, sample, warning:settings.warning})
   }
   function select(root, persist) {
+    observeProgress = cursor(settings,remember)
     refreshing = false
     stop?.()
     stop = undefined
