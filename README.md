@@ -1,3 +1,5 @@
+<img src="assets/avanti-clew-icon.png" alt="Avanti Clew" width="96">
+
 # Avanti Clew
 
 Avanti Clew is a small, always-on-top Windows app that shows progress reported by your project.
@@ -16,6 +18,14 @@ cd avanti-clew
 npm install
 npm start
 ```
+
+## Launch it every day
+
+After the first launch, right-click the bar or tray icon and open **Launch options**. Turn on **Start with Windows** to launch when you sign in, or select **Desktop shortcut** or **Start menu shortcut**. All three are off by default. Launching again brings your existing window forward.
+
+Uncheck an option to remove it, or choose **Remove launch shortcuts** to remove all three. These shortcuts use the installed Electron executable in this checkout. Only enable startup for a checkout you trust.
+
+Before moving the folder, quit Avanti Clew. Run `npm start` once in its new location to repair existing shortcuts. Run `npm install` first if dependencies are missing. Before deleting the folder, remove the shortcuts and quit. If you already deleted it, remove only the Avanti Clew shortcuts from your Desktop and the folders opened by typing `shell:programs` and `shell:startup` in Win+R. For a full reset, remove `%APPDATA%\Avanti Clew\preferences.json` after quitting.
 
 ## Use Avanti Clew with your own project
 

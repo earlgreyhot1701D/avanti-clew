@@ -1,6 +1,6 @@
 {
   "projectName": "Avanti Clew",
-  "lastUpdated": "2026-12-12T21:02:39.3175368-08:00",
+  "lastUpdated": "2026-12-12T21:44:25.4921452-08:00",
   "steps": [
     {
       "id": 1,
@@ -60,6 +60,11 @@
     {
       "id": 12,
       "name": "Block 11 · Checklist mode",
+      "state": "done"
+    },
+    {
+      "id": 13,
+      "name": "Block 12 · Everyday launch",
       "state": "done"
     }
   ]

@@ -1,23 +1,9 @@
 'use strict'
+const {labels} = require('./windows-shortcuts')
 
-// Mint chevron over a midnight tile, drawn at tray resolution.
-function icon(nativeImage,color) {
-  const pixels = Buffer.alloc(32*32*4)
-  for (let y=0;y<32;y++) {
-    for (let x=0;x<32;x++) {
-      const d = Math.abs(x-15.5)
-      if (d + Math.abs(y-15.5) > 26) continue
-      const stripe = y - 1.65*d
-      const lit = (stripe >= 4 && stripe < 13 && y < 25) || (d < 3 && y >= 21 && y < 27)
-      pixels.writeUInt32LE(lit ? color : 0xff102337,(y*32+x)*4)
-    }
-  }
-  return nativeImage.createFromBitmap(pixels,{width:32,height:32})
-}
-
-module.exports = function controls({app,Menu,Tray,nativeImage},win,actions) {
-  const normal = icon(nativeImage,0xff65ebbd)
-  const tray = new Tray(normal)
+module.exports = function controls({app,Menu,Tray,dialog},win,actions) {
+  const tray = new Tray(actions.icon)
+  const links = actions.links
   tray.setToolTip('Avanti Clew')
   let quitting = false, timer
   const quit = () => app.quit()
@@ -27,23 +13,49 @@ module.exports = function controls({app,Menu,Tray,nativeImage},win,actions) {
     win.focus()
   }
   const refresh = {label:'Refresh now', click:actions.refresh}
+  function run(operation) {
+    try { operation() }
+    catch (error) { dialog.showErrorBox('Avanti Clew',error.message) }
+    finally { rebuild() }
+  }
+  function options() {
+    const submenu = Object.entries(labels).map(([key,label]) => {
+      const {status} = links.inspect(key)
+      return {
+        label,type:'checkbox',checked:status === 'current' || status === 'outdated',
+        click:item=>run(()=>links.change(key,item.checked))
+      }
+    })
+    submenu.push({
+      label:'Remove launch shortcuts',
+      click:()=>run(()=>{
+        const {changed,failures} = links.remove()
+        if (failures.length) throw Error('Could not verify or remove: ' + failures.join(', '))
+        notify(changed ? 'Launch shortcuts removed' : 'No launch shortcuts')
+      })
+    })
+    return {label:'Launch options',submenu}
+  }
   function rebuild() {
     const visible = win.isVisible()
     tray.setContextMenu(Menu.buildFromTemplate([
       {label:visible ? 'Hide' : 'Show',click:visible ? hide : show},
-      refresh, {label:'Quit',click:quit}
+      refresh, options(), {label:'Quit',click:quit}
     ]))
   }
-  const menu = Menu.buildFromTemplate([
-    refresh,
-    {label:'Choose project',click:actions.choose},
-    {label:'View demo',click:actions.demo},
-    {label:'Help',click:actions.help},
-    {type:'separator'},
-    {label:'Hide',click:hide},
-    {label:'Quit Avanti Clew',click:quit}
-  ])
-  win.webContents.on('context-menu', () => menu.popup({window:win}))
+  function context() {
+    return Menu.buildFromTemplate([
+      refresh,
+      {label:'Choose project',click:actions.choose},
+      {label:'View demo',click:actions.demo},
+      {label:'Help',click:actions.help},
+      options(),
+      {type:'separator'},
+      {label:'Hide',click:hide},
+      {label:'Quit Avanti Clew',click:quit}
+    ])
+  }
+  win.webContents.on('context-menu', () => context().popup({window:win}))
   tray.on('click',show)
   win.on('show',rebuild)
   win.on('hide',rebuild)
@@ -58,14 +70,13 @@ module.exports = function controls({app,Menu,Tray,nativeImage},win,actions) {
     clearTimeout(timer)
     tray.destroy()
   })
-  return message => {
+  function notify(message) {
     clearTimeout(timer)
     tray.setToolTip('Avanti Clew · ' + message)
-    tray.setImage(icon(nativeImage,message === 'Refreshed' ? 0xff65ceff : 0xffffbc48))
     win.webContents.send('notice',message)
     timer = setTimeout(()=>{
-      tray.setImage(normal)
       tray.setToolTip('Avanti Clew')
     },1800)
   }
+  return notify
 }

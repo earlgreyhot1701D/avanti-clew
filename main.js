@@ -2,6 +2,12 @@ const {app, BrowserWindow, ipcMain, screen, session, dialog} = require('electron
 const path = require('node:path')
 const {pathToFileURL} = require('node:url')
 const state = require('./window-state')
+const {config,prepareTemp} = require('./launch-config')
+const launch = config()
+app.setName('Avanti Clew')
+app.setAppUserModelId(launch.appId)
+prepareTemp(launch.temp)
+app.setPath('temp',launch.temp)
 const page = path.join(__dirname, 'index.html')
 const prefs = path.join(app.getPath('appData'), 'Avanti Clew', 'preferences.json')
 app.commandLine.appendSwitch('disable-background-networking')
@@ -10,16 +16,27 @@ app.setPath('sessionData', app.getPath('userData'))
 
 function openWindow() {
   const settings = state.load(prefs)
+  const {folders,shortcuts} = require('./windows-shortcuts')
+  let dirs
+  try { dirs = folders() } catch { dirs = {} }
+  const links = shortcuts(require('electron').shell,dirs,launch)
+  const repair = links.repair()
   const position = state.visiblePosition(settings.position, screen.getAllDisplays(), state.bar)
   const win = new BrowserWindow({
-    ...state.bar, frame:false, thickFrame:false, alwaysOnTop:true, backgroundColor:'#10151c',
+    title:app.getName(), icon:launch.icon, ...state.bar, frame:false, thickFrame:false, alwaysOnTop:true, backgroundColor:'#10151c',
     resizable:false, ...position,
     webPreferences:{
       preload:path.join(__dirname,'preload.js'), contextIsolation:true,
       nodeIntegration:false, sandbox:true, devTools:false
     }
   })
+  win.setAppDetails(launch.details)
   if (!position) win.center()
+  app.on('second-instance', () => {
+    if (win.isMinimized()) win.restore()
+    win.show()
+    win.focus()
+  })
   const contents = win.webContents
   const trusted = event => event.sender === contents && event.senderFrame && event.senderFrame === contents.mainFrame &&
     event.senderFrame.url === pathToFileURL(page).href
@@ -124,15 +141,20 @@ function openWindow() {
   }
   ipcMain.on('choose', event => { if (trusted(event)) choose() })
   const notify = require('./controls')(require('electron'),win,{
-    choose, refresh:selection.refresh, demo:selection.demo,
+    links, icon:launch.icon, choose, refresh:selection.refresh, demo:selection.demo,
     help() { resize(true); contents.send('show-help') },
     collapse() { resize(false) }
+  })
+  contents.once('did-finish-load', () => {
+    if (repair.failures.length) notify('Check launch options')
+    else if (repair.changed) notify('Launch shortcuts repaired')
   })
   win.on('close', remember)
   win.loadFile(page).catch(() => dialog.showErrorBox('Avanti Clew','Could not open the interface.'))
 }
 
-app.whenReady().then(() => {
+if (!app.requestSingleInstanceLock()) app.quit()
+else app.whenReady().then(() => {
   require('electron').Menu.setApplicationMenu(null)
   const allowed = new Set(['index.html','styles.css','renderer.js','tracking.js'].map(name =>
     pathToFileURL(path.join(__dirname,name)).href))
