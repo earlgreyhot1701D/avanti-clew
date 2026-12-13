@@ -2,15 +2,45 @@
 
 # Avanti Clew
 
-Avanti Clew is a small, always-on-top Windows app that shows progress reported by your project.
+Avanti Clew is a small, always-on-top Windows app that shows your project’s progress.
+
+> **What your project needs**
+>
+> One file. Either a Markdown checklist with checkboxes, or an `avanti.json`. If your project already has a `CHECKLIST.md`, `TASKS.md` or `TODO.md`, you are done.
+>
+> Put any of these files in the project root. Avanti also accepts `docs/CHECKLIST.md` and `docs/TASKS.md`. A root `avanti.json` always wins.
 
 > Screenshot placeholder · compact bar
 >
 > Screenshot placeholder · expanded view
 
+### No checklist yet?
+
+It takes about 30 seconds. Create `CHECKLIST.md` in your project root. Paste this example and edit the lines to match your plan.
+
+```markdown
+# My project
+## Phase 1: Setup
+- [x] Create the repo
+- [x] Write the plan
+## Phase 2: Build
+- [ ] First feature
+- [ ] Tests
+```
+
+Avanti shows **2 of 4 items, 50%, two phases, NEXT · First feature**.
+
+| Feature | Markdown checklist | `avanti.json` |
+| --- | --- | --- |
+| Setup needed | None if you already have a supported checklist | Add one JSON file in the project root |
+| Shows NEXT | Yes, the first unchecked item | Yes, in the expanded view |
+| Shows NOW | No | Yes, when one step is in progress |
+| Blocked and failed QA | No | Yes, with labels and counts |
+| Who updates it | You or your agent check off items | You or your agent update states and time |
+
 ## Run it
 
-Tested with Node.js 24.11.1 and Electron 45.7.0. In PowerShell, run
+Install Node.js and Git on Windows. Open PowerShell and run these commands.
 
 ```powershell
 git clone https://github.com/earlgreyhot1701D/avanti-clew.git
@@ -19,21 +49,58 @@ npm install
 npm start
 ```
 
+Tested with Node.js 24.11.1 and Electron 45.7.0. The install command downloads Electron.
+
+## Use it with your project
+
+1. Click **Choose project**. If you see only the bar, click it to expand.
+2. Pick the folder that contains your project. If your checklist is in `docs`, pick the folder above `docs`.
+3. Check the folder name in the expanded view. In checklist mode, Avanti also shows the file path.
+4. Check off an item and save the file. The bar updates on its own.
+
+Click **?** for setup help or **View demo** to see sample data. Right-click the bar to refresh, switch projects, hide or quit. The × collapses the console. Click the tray icon to restore a hidden window.
+
+### Optional commands
+
+Run these from the Avanti Clew folder. Replace the example path with your project folder.
+
+**Check tracking** without changing any files.
+
+```powershell
+npm run check -- "C:\projects\my project"
+```
+
+For a checklist, you’ll see the file path, counts by phase, total and percent. For JSON, you’ll see the count in each state and warnings about leftover placeholders. The check flags stale or future dates and multiple steps in progress.
+
+**Create a starter JSON file** only if you want the advanced option. Skip this for checklist mode.
+
+```powershell
+npm run init -- "C:\projects\my project"
+```
+
+This creates three planned steps. Replace them with your own. The command never overwrites an existing `avanti.json`.
+
+### If it does not work
+
+- **No file found:** Check the filename and folder against the [lookup order](#how-it-works).
+- **File found but no items:** Add a line like `- [ ] First feature` outside a code block and save.
+- **STALE:** Check that the plan is current. Save checklist changes or update `lastUpdated` when you update JSON.
+- **Wrong project showing:** Click **Choose project** and select the correct project root.
+
 ## Launch it every day
 
-After the first launch, right-click the bar or tray icon and open **Launch options**. Turn on **Start with Windows** to launch when you sign in, or select **Desktop shortcut** or **Start menu shortcut**. All three are off by default. Launching again brings your existing window forward.
+Right-click the bar or tray icon and open **Launch options**. Turn on **Start with Windows** to launch when you sign in. You can also add a **Desktop shortcut** or **Start menu shortcut**. All three are off by default. Launching again brings the existing window forward.
 
-Uncheck an option to remove it, or choose **Remove launch shortcuts** to remove all three. These shortcuts use the installed Electron executable in this checkout. Only enable startup for a checkout you trust.
+- **Remove shortcuts:** Uncheck one option or choose **Remove launch shortcuts**.
+- **Move Avanti Clew:** Quit first. Run `npm start` once in the new folder to repair shortcuts. Run `npm install` first if dependencies are missing.
+- **Delete Avanti Clew:** Remove the shortcuts and quit before deleting the folder. If you already deleted it, remove only Avanti Clew shortcuts from your Desktop, `shell:programs` and `shell:startup`. Open the last two locations with **Win+R**.
+- **Reset preferences:** After quitting, remove `%APPDATA%\Avanti Clew\preferences.json`.
 
-Before moving the folder, quit Avanti Clew. Run `npm start` once in its new location to repair existing shortcuts. Run `npm install` first if dependencies are missing. Before deleting the folder, remove the shortcuts and quit. If you already deleted it, remove only the Avanti Clew shortcuts from your Desktop and the folders opened by typing `shell:programs` and `shell:startup` in Win+R. For a full reset, remove `%APPDATA%\Avanti Clew\preferences.json` after quitting.
+Shortcuts run the copy of Avanti Clew in your local folder. Enable startup only for a copy you trust.
 
-## Use Avanti Clew with your own project
+## How it works
 
-1. Click Choose project.
-2. Pick your project folder.
-3. Avanti reads avanti.json if it exists. Otherwise it watches your Markdown checklist.
-
-No setup is needed for an existing checklist. Avanti uses the first file present in this order, without scanning other folders.
+Avanti watches the first file it finds in this order. It checks only these paths. If that file is invalid, Avanti shows the error.
 
 1. `avanti.json`
 2. `docs/CHECKLIST.md`
@@ -42,28 +109,13 @@ No setup is needed for an existing checklist. Avanti uses the first file present
 5. `TASKS.md`
 6. `TODO.md`
 
-An invalid higher-priority file shows an error. Correct it to resume tracking. In checklist mode, **check** reports the selected path, checked items per phase, total and percent.
+**Checklist mode** counts checked items (`- [x]` or `- [X]`) and divides by all items, including `- [ ]`. Nested items count too. Each `##` heading with checkboxes gets one segment. Items before the first heading use the filename as their phase. Plain bullets and fenced code are ignored.
 
-From the Avanti Clew checkout, substitute your project folder below. Skip **init** if you already have a checklist or JSON file.
+The expanded view shows the next three unchecked items in file order. Checklists can be up to 1 MB.
 
-```powershell
-npm run init -- "C:\projects\my project"
-npm run check -- "C:\projects\my project"
-```
+**JSON mode** divides steps marked `done` by all steps. **STALE** appears after 24 hours. Avanti uses the checklist’s last change time or the JSON file’s `lastUpdated` value.
 
-**init** creates three planned placeholders and refuses to overwrite an existing file. For JSON, **check** counts each state and flags multiple active steps, future timestamps and updates older than 24 hours. Leftover placeholders produce a warning.
-
-Right-click anywhere for refresh, project selection, demo, help, hide or quit. The × collapses the console. Click the tray icon to restore it or right-click the icon to quit.
-
-Click the bar to expand it. Use **?** for setup help or **View demo** to try sample data.
-
-## How it works
-
-Avanti redraws when the file changes. For JSON it counts steps marked `done`. For Markdown it divides checked items (`- [x]` or `- [X]`) by all checkboxes, including unchecked `- [ ]` and nested items. Each `## ` heading with items gets one segment. Checkboxes before the first heading or without headings use the filename. Plain bullets and fenced code are ignored.
-
-Checklists up to 1 MB are supported. The next three unchecked items follow file order. File modification time supplies the age, with **STALE** after 24 hours.
-
-## The avanti.json format
+## avanti.json format (advanced option)
 
 Use only these fields. Save [the example](avanti.example.json) as `avanti.json` at the top of your project folder.
 
@@ -102,15 +154,17 @@ Use only these fields. Save [the example](avanti.example.json) as `avanti.json` 
 
 ## Keeping it updated
 
-For JSON projects, paste [AGENT-INSTRUCTIONS.md](AGENT-INSTRUCTIONS.md) into your coding agent’s rules file.
+For a checklist, change `- [ ]` to `- [x]` as you finish each item. Save the file.
 
-## What Avanti Clew does not do
+For JSON, update the step states and `lastUpdated` after each unit of work. To have your coding agent do this, paste [AGENT-INSTRUCTIONS.md](AGENT-INSTRUCTIONS.md) into its rules file.
+
+## What it does not do
 
 Checklist mode only knows done and not done. Use `avanti.json` for in progress, blocked and failed QA.
 
-The check confirms that the file is valid and fresh. It cannot confirm that the work is truly done. Only the separate init command creates a starter file.
+Avanti reports what the file says. It does not read your code, run tests or verify that the work is done. The check only confirms that the file is valid and fresh.
 
-The viewer reports what `avanti.json` says. It does not verify that work was done, run tests, or read your code. The viewer never writes to your project and never uses the network.
+The viewer never writes to your project or uses the network. Only the separate `init` command creates a starter file.
 
 ## How it was built
 
